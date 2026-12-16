@@ -1,3 +1,4 @@
+import { FilamentPaths } from "@/components/filament/FilamentPaths";
 import type { AiService } from "@/data/ai-services";
 
 type AiSignalGlyph = AiService["glyph"];
@@ -44,9 +45,7 @@ export function AiSignalIcon({ glyph, className }: AiSignalIconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {glyphPaths[glyph].map((d) => (
-        <path key={d} d={d} />
-      ))}
+      <FilamentPaths paths={glyphPaths[glyph]} />
     </svg>
   );
 }

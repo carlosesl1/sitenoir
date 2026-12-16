@@ -54,8 +54,24 @@ describe("AiServicesSection", () => {
       expect(icon).toBeInTheDocument();
       expect(icon).toHaveAttribute("fill", "none");
       expect(icon).toHaveAttribute("stroke", "currentColor");
-      expect(card.querySelector('[data-ai-halo="true"]')).toHaveAttribute("aria-hidden", "true");
+      expect(card.style.getPropertyValue("--filament-color")).toBe(
+        `var(--color-spectral-${service.tone})`,
+      );
+      for (const layer of ["bloom", "tube", "core"]) {
+        expect(icon?.querySelector(`[data-filament="${layer}"]`)).toBeInTheDocument();
+      }
     });
+  });
+
+  it("lights each card in its own colour, in the spectrum's order", () => {
+    expect(aiServices.map(({ tone }) => tone)).toEqual([
+      "red",
+      "orange",
+      "yellow",
+      "green",
+      "blue",
+      "violet",
+    ]);
   });
 
   it("draws a different line icon for each service", () => {
@@ -66,15 +82,6 @@ describe("AiServicesSection", () => {
 
     expect(drawings.every((drawing) => drawing.length > 0)).toBe(true);
     expect(new Set(drawings).size).toBe(aiServices.length);
-  });
-
-  it("masks the spectrum with one colourless halftone of shrinking dots", () => {
-    const svg = readFileSync(join(process.cwd(), "public/brand/ai-halftone.svg"), "utf8");
-    const radii = [...svg.matchAll(/<circle [^>]*r="([\d.]+)"/g)].map((match) => Number(match[1]));
-
-    expect(radii.length).toBeGreaterThan(500);
-    expect(Math.max(...radii)).toBeGreaterThan(Math.min(...radii) * 5);
-    expect(svg.match(/(?:fill|stroke)="[^"]+"/g)).toEqual(['fill="#000"']);
   });
 
   it("contains no wave, image, canvas, disclosure, or section CTA", () => {
@@ -131,12 +138,8 @@ describe("AiServicesSection", () => {
       /@media \(max-width:\s*767px\)[\s\S]*\.servicesGrid\s*\{[\s\S]*grid-template-columns:\s*1fr/,
     );
     expect(css).toContain("--service-accent");
-    expect(css).toMatch(/\.halo\s*\{[^}]*var\(--spectrum-linear\)/);
-    expect(css).toMatch(
-      /\.halo\s*\{[^}]*calc\(var\(--service-index\) \* 20%\)[^}]*background-size:\s*500% 100%/,
-    );
-    expect(css).toMatch(/\.halo\s*\{[^}]*mask:\s*url\("\/brand\/ai-halftone\.svg"\)/);
-    expect(css).toMatch(/\.halo\s*\{[^}]*width:\s*280px;\s*height:\s*280px/);
+    expect(css).not.toContain("ai-halftone");
+    expect(css).toMatch(/\.card:hover\s*\{[^}]*--filament-tube:[^}]*--filament-bloom:/);
     expect(css).not.toMatch(/\.signal::(?:before|after)/);
     expect(css).toMatch(/\.cardMain\s*\{[^}]*z-index:\s*1/);
     expect(css).toMatch(/\.description\s*\{[^}]*margin:\s*0;/);

@@ -143,21 +143,23 @@
 .cardMain {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(5.75rem, 7.5vw, 7.5rem);
-  gap: clamp(1rem, 1.4vw, 1.5rem);
-  min-height: clamp(12.5rem, 15vw, 15.5rem);
-  padding: 1.75rem clamp(1.5rem, 2.2vw, 2.25rem);
-}
-
-.cardCopy {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 1.75rem clamp(1.5rem, 2.2vw, 2.25rem) 2rem;
+}
+
+/* The lit icon on the left, on the text axis, and the number on the right. */
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 
 .number {
-  margin: 0 0 0.7rem;
+  margin: 0;
   color: var(--text-secondary);
   font: var(--role-label);
   letter-spacing: var(--tracking-wide);
@@ -182,73 +184,17 @@
 }
 
 .signal {
-  display: grid;
-  align-self: start;
-  width: 100%;
+  flex: none;
+  width: 4.5rem;
   aspect-ratio: 1;
-  place-items: center;
-  color: var(--service-accent);
-}
-
-/* The site's dither as a round light from the corner: one dot mask over one continuous spectrum,
-   with each card showing the next stretch of it, so colour runs across the grid. */
-.card:nth-child(1) {
-  --service-index: 0;
-}
-
-.card:nth-child(2) {
-  --service-index: 1;
-}
-
-.card:nth-child(3) {
-  --service-index: 2;
-}
-
-.card:nth-child(4) {
-  --service-index: 3;
-}
-
-.card:nth-child(5) {
-  --service-index: 4;
-}
-
-.card:nth-child(6) {
-  --service-index: 5;
-}
-
-/* Always at the mask's own size: scaling it down blurs the smallest dots away. */
-.halo {
-  position: absolute;
-  z-index: 0;
-  top: -46px;
-  right: -46px;
-  width: 280px;
-  height: 280px;
-  background-image: var(--spectrum-linear);
-  background-position: calc(var(--service-index) * 20%) 0;
-  background-size: 500% 100%;
-  -webkit-mask: url("/brand/ai-halftone.svg") center / contain no-repeat;
-  mask: url("/brand/ai-halftone.svg") center / contain no-repeat;
-  pointer-events: none;
-  transform-origin: 68% 32%;
-  transition: transform 420ms ease;
-}
-
-/* On narrow cards the icon would land on the largest dots, so the light moves into the corner. */
-@container (max-width: 379px) {
-  .halo {
-    top: -72px;
-    right: -72px;
-  }
 }
 
 .signalGlyph {
-  width: 62%;
-  height: auto;
-  aspect-ratio: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   shape-rendering: geometricPrecision;
-  transition: transform 260ms ease;
 }
 
 .cardFooter {
@@ -271,16 +217,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
+    --filament-tube: 4.2;
+    --filament-bloom: 1;
+
     border-color: color-mix(in srgb, var(--service-accent) 52%, transparent);
     background: color-mix(in srgb, var(--color-noir-black) 94%, transparent);
-  }
-
-  .card:hover .signalGlyph {
-    transform: translateY(-0.18rem);
-  }
-
-  .card:hover .halo {
-    transform: scale(1.08);
   }
 }
 
@@ -330,10 +271,6 @@
   .servicesGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .cardMain {
-    min-height: 13.5rem;
-  }
 }
 
 @media (max-width: 767px) {
@@ -362,9 +299,11 @@
   }
 
   .cardMain {
-    grid-template-columns: minmax(0, 1fr) 5.25rem;
-    min-height: 14rem;
-    padding: 1.35rem;
+    padding: 1.35rem 1.35rem 1.75rem;
+  }
+
+  .signal {
+    width: 4rem;
   }
 
   .cardFooter {
@@ -377,17 +316,8 @@
   }
 }
 
-@media (max-width: 390px) {
-  .cardMain {
-    grid-template-columns: minmax(0, 1fr) 4.5rem;
-    gap: 0.75rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .halo,
-  .signalGlyph {
+  .card {
     transition: none;
   }
 }
@@ -397,9 +327,5 @@
   .signalGlyph,
   .focusMark {
     border-color: CanvasText;
-  }
-
-  .halo {
-    display: none;
   }
 }
