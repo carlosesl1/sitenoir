@@ -119,11 +119,12 @@ describe("ContactPage", () => {
       "utf8",
     );
 
-    expect(css).toMatch(/\.whatsAppPanel\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 56px/);
+    expect(css).toMatch(/\.whatsAppPanel\s*\{[^}]*grid-template-columns:\s*56px minmax\(0, 1fr\)/);
     expect(css).not.toMatch(/\.whatsAppPanel\s*\{[^}]*clip-path/);
     expect(css).not.toMatch(/\.whatsAppMark\s*\{[^}]*position:\s*absolute/);
     expect(css).toMatch(/\.whatsAppMark svg\s*\{[^}]*width:\s*100%[^}]*height:\s*100%/);
-    expect(css).toMatch(/\.whatsAppLight\s*\{[^}]*mask:\s*url\("\/brand\/ai-halftone\.svg"\)/);
+    expect(css).not.toContain("ai-halftone");
+    expect(css).toMatch(/\.whatsAppPanel:hover\s*\{[^}]*--filament-tube:/);
     expect(css).not.toMatch(/@media \(max-width: 767px\)[\s\S]*\.whatsAppMark\s*\{/);
   });
 
@@ -214,6 +215,17 @@ describe("ContactPage", () => {
 
     expect(view.container.querySelector("[data-contact-select-icon]")).toBeInTheDocument();
     expect(view.container.querySelectorAll("[data-contact-whatsapp-icon]")).toHaveLength(2);
+    for (const icon of view.container.querySelectorAll("[data-contact-whatsapp-icon]")) {
+      expect(icon.querySelector('[data-filament="core"] path')?.getAttribute("d")).toMatch(
+        /^M17\.472/,
+      );
+      expect(icon.querySelector('[data-filament-variant="solid"]')).toBeInTheDocument();
+    }
+    for (const panel of view.container.querySelectorAll<HTMLElement>(
+      "[data-contact-whatsapp-panel]",
+    )) {
+      expect(panel.style.getPropertyValue("--filament-color")).toBe("var(--color-spectral-green)");
+    }
     expect(view.container.querySelectorAll("[data-contact-cta-icon]")).toHaveLength(3);
     expect(view.container.querySelectorAll('[data-spectrum-contact-cta="true"]')).toHaveLength(3);
     expect(view.container.querySelectorAll("[data-spectrum-contact-surface]")).toHaveLength(3);

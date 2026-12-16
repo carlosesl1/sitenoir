@@ -96,6 +96,9 @@ export function MobileMenu({ onClose, onNavigate, sectionLinksBase }: MobileMenu
                 >
                   {t("Serviços")}
                 </a>
+                <a className={styles["mobileLink"]} href="/sistemas" onClick={onClose}>
+                  {t("Sistemas")}
+                </a>
                 <a className={styles["mobileLink"]} href="/blog" onClick={onClose}>
                   {t("Blog")}
                 </a>
@@ -119,6 +122,9 @@ export function MobileMenu({ onClose, onNavigate, sectionLinksBase }: MobileMenu
                 >
                   {t("Serviços")}
                 </button>
+                <a className={styles["mobileLink"]} href="/sistemas" onClick={onClose}>
+                  {t("Sistemas")}
+                </a>
                 <a className={styles["mobileLink"]} href="/blog" onClick={onClose}>
                   {t("Blog")}
                 </a>

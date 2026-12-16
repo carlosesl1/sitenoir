@@ -1,0 +1,965 @@
+/* The systems pages share the blog's editorial grid: one text axis, hairlines, black canvas. */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: clip;
+  background-color: var(--surface-primary);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc((100vw - (2 * var(--site-grid-inset))) / 12 - 1px),
+    var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 12 - 1px),
+    var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 12)
+  );
+  background-position-x: var(--site-grid-inset);
+  color: var(--text-primary);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  min-height: min(640px, 72dvh);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  gap: 48px var(--grid-gutter);
+  padding: 144px var(--site-grid-inset) 48px var(--text-axis);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.heroLabel {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* Hover moves the arrow; only keyboard focus draws a line around the link. */
+.backLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.backLink:focus-visible {
+  outline: 1px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+.heroTitle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / span 8;
+  align-content: center;
+  gap: 32px;
+}
+
+.heroTitle h1 {
+  width: 100%;
+  margin: 0;
+  font: var(--role-display-l);
+  font-variation-settings: var(--wdth-wide);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.headline {
+  max-width: 30ch;
+  margin: 0;
+  font: var(--role-title);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.heroTitle .lead {
+  width: 100%;
+  max-width: min(58ch, 100%);
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-lead);
+}
+
+/* The brand's halftone light, falling from the corner behind the system's line icon. */
+/* The system's emblem: a card like the ones in the list, so the light falls from its corner as it
+   does everywhere else, instead of floating loose with its cut edges showing. */
+.heroVisual {
+  position: relative;
+  grid-row: 2;
+  grid-column: 10 / -1;
+  align-self: center;
+  justify-self: end;
+  /* The light's own size, even where three columns are narrower: it reaches into the gutter instead. */
+  width: 280px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgb(168 173 178 / 22%);
+  background: color-mix(in srgb, var(--color-noir-black) 96%, transparent);
+  color: var(--text-primary);
+}
+
+.heroVisual::before,
+.heroVisual::after {
+  position: absolute;
+  z-index: 2;
+  width: 0.42rem;
+  height: 0.42rem;
+  pointer-events: none;
+  content: "";
+}
+
+.heroVisual::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--text-primary);
+  border-left: 1px solid var(--text-primary);
+}
+
+.heroVisual::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--text-primary);
+  border-bottom: 1px solid var(--text-primary);
+}
+
+/* The system's icon, lit in its own colour, centred above the footer. */
+.heroGlyph {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 20px);
+  left: 50%;
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+
+.heroVisualFooter {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  border-top: 1px solid rgb(168 173 178 / 22%);
+  color: rgb(168 173 178 / 72%);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.heroVisualFooter span:last-child {
+  color: var(--text-primary);
+}
+
+.heroMeta {
+  display: grid;
+  grid-column: 9 / -1;
+  align-self: end;
+  gap: 16px;
+  margin: 0;
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.heroMeta div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-default);
+}
+
+.heroMeta dt {
+  color: var(--text-secondary);
+}
+
+.heroMeta dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Under the emblem, the details take its width so both share one left edge. */
+@media (min-width: 1024px) {
+  .heroMetaNarrow {
+    width: 280px;
+    justify-self: end;
+  }
+}
+
+.heroMeta a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+
+.heroMeta a:hover {
+  text-decoration-color: currentColor;
+}
+
+.heroMeta a:focus-visible {
+  text-decoration-color: currentColor;
+  outline: 1px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+/* ---------- Arrows ---------- */
+
+/* The arrow leaves its frame in the direction it points and a second one arrives behind it. */
+.arrowTile {
+  --arrow-travel-x: 100%;
+  --arrow-travel-y: -100%;
+  --arrow-duration: 460ms;
+
+  position: relative;
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.arrowTile[data-direction="left"] {
+  --arrow-travel-x: -100%;
+  --arrow-travel-y: 0%;
+}
+
+.arrowFrame,
+.arrowGlyph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arrowFrame {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: stroke var(--arrow-duration) ease;
+}
+
+.arrowGlyph {
+  transition: transform var(--arrow-duration) var(--ease-standard);
+}
+
+.arrowGlyph[data-next] {
+  transform: translate(calc(var(--arrow-travel-x) * -1), calc(var(--arrow-travel-y) * -1));
+}
+
+.backLink:hover .arrowFrame,
+.backLink:focus-visible .arrowFrame,
+.systemCard:hover .arrowFrame,
+.systemCard:focus-visible .arrowFrame {
+  stroke: var(--text-primary);
+}
+
+.backLink:hover .arrowGlyph,
+.backLink:focus-visible .arrowGlyph,
+.systemCard:hover .arrowGlyph,
+.systemCard:focus-visible .arrowGlyph {
+  transform: translate(var(--arrow-travel-x), var(--arrow-travel-y));
+}
+
+.backLink:hover .arrowGlyph[data-next],
+.backLink:focus-visible .arrowGlyph[data-next],
+.systemCard:hover .arrowGlyph[data-next],
+.systemCard:focus-visible .arrowGlyph[data-next] {
+  transform: translate(0, 0);
+}
+
+/* ---------- Index: system cards ---------- */
+
+.listing {
+  padding: 48px var(--site-grid-inset) 128px var(--text-axis);
+}
+
+.sectionLabel {
+  margin: 0 0 32px;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.systemGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.systemGrid li {
+  min-width: 0;
+}
+
+.systemCard {
+  --card-border: rgb(168 173 178 / 22%);
+
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  height: 100%;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--color-noir-black) 96%, transparent);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    border-color var(--duration-standard) ease,
+    background-color var(--duration-standard) ease;
+}
+
+.systemCard::before,
+.systemCard::after {
+  position: absolute;
+  z-index: 2;
+  width: 0.42rem;
+  height: 0.42rem;
+  pointer-events: none;
+  content: "";
+}
+
+.systemCard::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--text-primary);
+  border-left: 1px solid var(--text-primary);
+}
+
+.systemCard::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--text-primary);
+  border-bottom: 1px solid var(--text-primary);
+}
+
+.systemCard:focus-visible {
+  outline: 1px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+.cardMain {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.75rem clamp(1.5rem, 2.2vw, 2.25rem) 2rem;
+}
+
+/* The lit icon on the left, on the text axis, and the number on the right. */
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.cardNumber,
+.cardCategory {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* Project names use the title role: a display size would not fit three cards across. */
+.cardName {
+  margin: 0;
+  font: var(--role-title);
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.cardCategory {
+  margin-bottom: 10px;
+}
+
+.cardDescription {
+  max-width: 36ch;
+  margin: 0;
+  padding-top: 12px;
+  color: rgb(168 173 178 / 72%);
+  font: var(--role-body);
+}
+
+.cardSignal {
+  flex: none;
+  width: 4.5rem;
+  aspect-ratio: 1;
+}
+
+.cardGlyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cardFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem clamp(1.5rem, 2.2vw, 2.25rem);
+  border-top: 1px solid var(--card-border);
+  color: rgb(168 173 178 / 72%);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .systemCard:hover {
+    --filament-tube: 4.2;
+    --filament-bloom: 1;
+
+    border-color: rgb(244 244 240 / 52%);
+  }
+}
+
+.systemCard:focus-visible {
+  --filament-tube: 4.2;
+  --filament-bloom: 1;
+}
+
+/* ---------- Screens ---------- */
+
+.gallery {
+  padding: 72px var(--site-grid-inset) 72px var(--text-axis);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-primary);
+}
+
+/* Each screen grows by its own width-to-height ratio, so a wide screen and a phone share one height. */
+.screens {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--grid-gutter);
+}
+
+.screen {
+  min-width: 0;
+  flex: var(--screen-ratio) 1 0;
+  margin: 0;
+}
+
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-default);
+  background: var(--surface-elevated);
+}
+
+.screen[data-device="desktop"] img {
+  border-radius: 20px;
+}
+
+.screen[data-device="phone"] img {
+  border-radius: 28px;
+}
+
+/* Phones alone (TASTE) stay phone-sized instead of filling the whole width. */
+.screens:not(:has([data-device="desktop"])) {
+  max-width: 1040px;
+}
+
+.screensNote {
+  margin: 24px 0 0;
+  color: var(--text-secondary);
+  font: var(--role-note);
+}
+
+/* ---------- Detail sections ---------- */
+
+.section {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  padding: 72px var(--site-grid-inset) 72px var(--text-axis);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-primary);
+}
+
+.sectionHeading {
+  grid-column: 1 / span 3;
+  margin: 0 0 32px;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.sectionBody {
+  display: grid;
+  min-width: 0;
+  grid-column: 4 / -1;
+  gap: 48px;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px var(--grid-gutter);
+  margin: 0;
+}
+
+.overview div {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-default);
+}
+
+.overview dt {
+  margin: 0;
+  font: var(--role-subtitle);
+  letter-spacing: var(--tracking-tight);
+}
+
+.overview dd {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-body);
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.feature {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px clamp(1.25rem, 2vw, 2rem) 32px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-primary);
+}
+
+.featureNumber {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.feature h3 {
+  margin: 0;
+  font: var(--role-subtitle);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.feature p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-body);
+}
+
+.steps {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: system-step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--grid-gutter);
+  padding: 24px 0;
+  border-top: 1px solid var(--border-default);
+  counter-increment: system-step;
+}
+
+.steps li::before {
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  content: counter(system-step, decimal-leading-zero);
+}
+
+.steps strong {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--role-subtitle);
+  letter-spacing: var(--tracking-tight);
+}
+
+.steps p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-body);
+}
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.platforms li {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--border-default);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* ---------- Closing ---------- */
+
+.closing {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 72px var(--site-grid-inset) 96px var(--text-axis);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-primary);
+}
+
+.closingLabel {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.closingTitle {
+  max-width: 24ch;
+  margin: 0 0 8px;
+  font: var(--role-display-m);
+  font-variation-settings: var(--wdth-wide);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.closingCopy {
+  max-width: 58ch;
+  margin: 0 0 16px;
+  color: var(--text-secondary);
+  font: var(--role-lead);
+}
+
+/* Stretched across the column, so the slots inside have a width to measure against. */
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-self: stretch;
+  gap: 16px;
+}
+
+/* The brand button fills its slot, as everywhere else on the site. */
+.ctaSlot {
+  flex: none;
+  width: min(300px, 100%);
+}
+
+.related {
+  padding: 72px var(--site-grid-inset) 96px var(--text-axis);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.related .systemGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: grid;
+  min-height: 188px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px;
+  padding: 40px var(--site-grid-inset) 96px var(--text-axis);
+  background: var(--surface-primary);
+  font: var(--role-label);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.brand {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px;
+}
+
+.brand:focus-visible {
+  outline: 1px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+.brandSymbol {
+  width: 28px;
+  height: auto;
+}
+
+.brandWordmark {
+  width: 92px;
+  height: auto;
+}
+
+.footer p {
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.footer nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(16px, 2vw, 32px);
+}
+
+/* A hairline grows under the link on hover, instead of a box around it. */
+.footer nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  background: linear-gradient(currentColor, currentColor) left calc(50% + 11px) / 0 1px no-repeat;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    color var(--duration-standard) ease,
+    background-size var(--duration-standard) var(--ease-standard);
+}
+
+.footer nav a:hover,
+.footer nav a:focus-visible {
+  background-size: 100% 1px;
+  color: var(--text-primary);
+}
+
+.footer nav a:focus-visible {
+  outline: 1px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1023px) {
+  .page {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc((100vw - (2 * var(--site-grid-inset))) / 6 - 1px),
+      var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 6 - 1px),
+      var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 6)
+    );
+  }
+
+  .hero,
+  .section {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .heroTitle {
+    grid-column: 1 / -1;
+  }
+
+  .heroVisual {
+    display: none;
+  }
+
+  .heroMeta {
+    grid-column: 1 / span 4;
+  }
+
+  .sectionHeading,
+  .sectionBody {
+    grid-column: 1 / -1;
+  }
+
+  .systemGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer p {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc((100vw - (2 * var(--site-grid-inset))) / 2 - 1px),
+      var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 2 - 1px),
+      var(--border-default) calc((100vw - (2 * var(--site-grid-inset))) / 2)
+    );
+  }
+
+  .hero {
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px var(--grid-gutter);
+    padding-top: 112px;
+    padding-bottom: 32px;
+  }
+
+  .heroTitle {
+    gap: 24px;
+  }
+
+  .heroMeta {
+    grid-column: 1 / -1;
+  }
+
+  .listing,
+  .related {
+    padding-top: 32px;
+    padding-bottom: 72px;
+  }
+
+  .systemGrid,
+  .related .systemGrid,
+  .featureGrid,
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cardMain {
+    padding: 1.35rem 1.35rem 1.75rem;
+  }
+
+  .cardSignal {
+    width: 4rem;
+  }
+
+  .cardFooter {
+    padding-inline: 1.35rem;
+  }
+
+  .section {
+    display: block;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .gallery {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .screen[data-device="desktop"] {
+    grid-column: 1 / -1;
+  }
+
+  .screen[data-device="desktop"] img {
+    border-radius: 12px;
+  }
+
+  .screen[data-device="phone"] img {
+    border-radius: 20px;
+  }
+
+  .overview {
+    gap: 32px;
+  }
+
+  .steps li {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .closing {
+    padding-top: 48px;
+    padding-bottom: 72px;
+  }
+
+  .footer {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding-top: 32px;
+    padding-bottom: 88px;
+  }
+
+  .footer nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 4px 16px;
+  }
+
+  .footer nav a {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .systemCard {
+    transition: none;
+  }
+
+  .arrowTile {
+    --arrow-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .systemCard,
+  .feature {
+    border-color: CanvasText;
+  }
+}
