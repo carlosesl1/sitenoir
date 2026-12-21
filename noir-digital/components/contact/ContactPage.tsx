@@ -8,6 +8,7 @@ import lockKeyholeLinear from "@iconify-icons/solar/lock-keyhole-linear";
 import stopBold from "@iconify-icons/solar/stop-bold";
 import Image from "next/image";
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
+import { FilamentPaths, filamentStyle } from "@/components/filament/FilamentPaths";
 import {
   contactEmail,
   contactPhoneDisplay,
@@ -62,6 +63,9 @@ function isServiceOption(value: string): value is (typeof serviceOptions)[number
   return serviceOptions.includes(value as (typeof serviceOptions)[number]);
 }
 
+// WhatsApp's own mark, unchanged, lit as a filament: people recognise it at a glance.
+const whatsAppMark = whatsappIcon.body.match(/ d="([^"]+)"/)?.[1] ?? "";
+
 function WhatsAppPanel({ variant }: { readonly variant: "desktop" | "mobile" }) {
   const { t, language } = useLanguage();
   const whatsAppHref =
@@ -75,11 +79,20 @@ function WhatsAppPanel({ variant }: { readonly variant: "desktop" | "mobile" }) 
     <section
       className={`${styles["whatsAppPanel"]} ${variantClass}`}
       data-contact-whatsapp-panel={variant}
+      style={filamentStyle("green")}
     >
-      <span className={styles["whatsAppLight"]} aria-hidden="true" />
       <span className={styles["recommended"]}>{t("RECOMENDADO")}</span>
       <div className={styles["whatsAppMark"]} aria-hidden="true" data-contact-whatsapp-icon>
-        <Icon icon={whatsappIcon} />
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <FilamentPaths grid={24} paths={[whatsAppMark]} variant="solid" />
+        </svg>
       </div>
       <div className={styles["whatsAppHeading"]}>
         <h3>{t("WHATSAPP")}</h3>

@@ -1,5 +1,6 @@
 "use client";
 
+import { filamentStyle } from "@/components/filament/FilamentPaths";
 import { aiServices } from "@/data/ai-services";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import styles from "./AiServicesSection.module.css";
@@ -40,23 +41,21 @@ export function AiServicesSection() {
                 className={styles["card"]}
                 data-ai-service={service.id}
                 data-glyph={service.glyph}
+                style={filamentStyle(service.tone)}
               >
-                <span className={styles["halo"]} data-ai-halo="true" aria-hidden="true" />
-
                 <div className={styles["cardMain"]}>
-                  <div className={styles["cardCopy"]}>
+                  <div className={styles["cardTop"]}>
+                    <div
+                      className={styles["signal"]}
+                      data-ai-signal={service.glyph}
+                      aria-hidden="true"
+                    >
+                      <AiSignalIcon glyph={service.glyph} className={styles["signalGlyph"]} />
+                    </div>
                     <p className={styles["number"]}>{number}</p>
-                    <h3>{t(service.label)}</h3>
-                    <p className={styles["description"]}>{t(service.description)}</p>
                   </div>
-
-                  <div
-                    className={styles["signal"]}
-                    data-ai-signal={service.glyph}
-                    aria-hidden="true"
-                  >
-                    <AiSignalIcon glyph={service.glyph} className={styles["signalGlyph"]} />
-                  </div>
+                  <h3>{t(service.label)}</h3>
+                  <p className={styles["description"]}>{t(service.description)}</p>
                 </div>
 
                 <footer className={styles["cardFooter"]}>

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { caseStudies } from "@/data/case-studies";
+import { systems } from "@/data/systems";
 import { getAllBlogPosts } from "@/features/blog/posts";
 
 const robotsPath = resolve(process.cwd(), "public", "robots.txt");
@@ -142,6 +143,16 @@ describe("search engine discovery", () => {
       },
       ...caseStudies.map(({ slug }) => ({
         url: `https://noir.example/studio/services/${slug}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
+      {
+        url: "https://noir.example/studio/sistemas",
+        changeFrequency: "monthly",
+        priority: 0.8,
+      },
+      ...systems.map(({ slug }) => ({
+        url: `https://noir.example/studio/sistemas/${slug}`,
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),

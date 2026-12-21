@@ -1,0 +1,69 @@
+/* The light lives in the stroke: a white core, a tube in the card's colour and a short bloom around it.
+   The colour stays at full strength; only the bloom is blurred. */
+.bloom {
+  opacity: var(--filament-bloom, 0.8);
+  transition: opacity 500ms var(--ease-noir);
+}
+
+.bloom path,
+.tube path {
+  stroke: var(--filament-color, var(--color-noir-warm-white));
+}
+
+.bloom path {
+  stroke-width: 3.6;
+}
+
+.tube path {
+  stroke-width: var(--filament-tube, 3.4);
+  transition: stroke-width 500ms var(--ease-noir);
+}
+
+.core path {
+  stroke: #fff;
+  stroke-width: 1.25;
+}
+
+/* A filled mark: the core is the white shape, the tube a rim of colour just outside it. */
+.solid .bloom {
+  opacity: calc(var(--filament-bloom, 0.8) * 0.8);
+}
+
+.solid .bloom path {
+  fill: var(--filament-color, var(--color-noir-warm-white));
+  stroke-width: calc(2 * var(--filament-scale, 1));
+}
+
+.solid .tube path {
+  fill: var(--filament-color, var(--color-noir-warm-white));
+  stroke-width: calc((var(--filament-tube, 3.4) - 1.25) * var(--filament-scale, 1));
+}
+
+.solid .core path {
+  fill: #fff;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom,
+  .tube path {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .bloom,
+  .tube {
+    display: none;
+  }
+
+  .core path {
+    stroke: CanvasText;
+    stroke-width: 1.6;
+  }
+
+  .solid .core path {
+    fill: CanvasText;
+    stroke: none;
+  }
+}

@@ -9,6 +9,14 @@ A NOIR DIGITAL desenvolve sites, produz vídeos e trabalha a presença de empres
 - [Página inicial](https://noirdigital.com.br/): Apresentação da agência, serviços, projetos e soluções de IA.
 - [Serviços](https://noirdigital.com.br/services/): Informações sobre os serviços da NOIR DIGITAL.
 - [Contato](https://noirdigital.com.br/contato/): Formulário para conversar com a equipe sobre um projeto.
+- [Sistemas](https://noirdigital.com.br/sistemas/): Softwares que a NOIR DIGITAL cria e coloca no ar.
+- [Blog](https://noirdigital.com.br/blog/): Artigos sobre posicionamento, design, sites, Google e tecnologia.
+
+## Sistemas
+
+- [Mizeo](https://noirdigital.com.br/sistemas/mizeo/): Sistema de operação para restaurantes, com cardápio digital, tela da cozinha, ficha técnica, compras e estoque por foto. Em piloto.
+- [Clareza](https://noirdigital.com.br/sistemas/clareza/): Gerenciador de projetos para trabalhar com agentes de IA. Cadastro gratuito aberto em https://useclareza.com/.
+- [TASTE](https://noirdigital.com.br/sistemas/taste/): App de moda que monta três looks na foto da pessoa, com peças reais para comprar. Em teste.
 
 ## Projetos
 
