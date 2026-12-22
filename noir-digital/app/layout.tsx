@@ -3,9 +3,19 @@ import Script from "next/script";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
+import { JsonLd } from "@/components/seo/JsonLd";
 import { RouteTransition } from "@/components/transitions/RouteTransition";
 import { LanguageProvider } from "@/features/i18n/LanguageProvider";
 import { languageBootstrapScript } from "@/features/i18n/language-bootstrap";
+import {
+  DEFAULT_SITE_URL,
+  organizationJsonLd,
+  resolveSiteUrl,
+  SITE_NAME,
+  siteDescription,
+  siteTitle,
+  websiteJsonLd,
+} from "@/features/seo/site";
 
 import "./globals.css";
 
@@ -25,29 +35,9 @@ const devScriptSources = [
   },
 ];
 
-const title = "NOIR DIGITAL";
-const description = "Digital Product Designer & Builder © 2026";
-
-function resolveSiteUrl(value: string | undefined): URL | undefined {
-  if (!value || !URL.canParse(value)) {
-    return undefined;
-  }
-
-  const url = new URL(value);
-  if (url.protocol !== "https:" || url.username !== "" || url.password !== "") {
-    return undefined;
-  }
-
-  url.search = "";
-  url.hash = "";
-  if (!url.pathname.endsWith("/")) {
-    url.pathname = `${url.pathname}/`;
-  }
-
-  return url;
-}
-
-const siteUrl = resolveSiteUrl(process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://noirdigital.com.br");
+const title = siteTitle;
+const description = siteDescription;
+const siteUrl = resolveSiteUrl(process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL);
 
 export const metadata: Metadata = {
   title,
@@ -72,13 +62,14 @@ export const metadata: Metadata = {
           url: siteUrl,
           title,
           description,
-          siteName: "NOIR DIGITAL",
+          siteName: SITE_NAME,
+          locale: "pt_BR",
           images: [
             {
               url: new URL("/stickers/noir-face.png", siteUrl),
               width: 359,
               height: 405,
-              alt: "NOIR DIGITAL",
+              alt: SITE_NAME,
             },
           ],
         },
@@ -116,6 +107,12 @@ export default function RootLayout({ children }: RootLayoutProps): ReactNode {
           // biome-ignore lint/security/noDangerouslySetInnerHtml: Static local bootstrap resolves language before the first paint.
           dangerouslySetInnerHTML={{ __html: languageBootstrapScript }}
         />
+        {siteUrl === undefined ? null : (
+          <>
+            <JsonLd id="organization-data" data={organizationJsonLd(siteUrl)} />
+            <JsonLd id="website-data" data={websiteJsonLd(siteUrl)} />
+          </>
+        )}
         {enableDevInspectors
           ? devScriptSources.map(({ id, integrity, src }) =>
               integrity === undefined || src === undefined ? null : (
