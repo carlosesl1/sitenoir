@@ -120,10 +120,12 @@ read them, so every screen has one large thing to look at and a few words that s
   paragraphs, no numbered boxes, no column of labels, no table of facts.
 - **The real thing, large.** Real screens of the product, never a drawing of one, and photos of the world it
   belongs to: food for Mizeo, the sky for Clareza, clothes for TASTE.
-- **One light.** `StageLight` is NOIR's light from the home page (`public/brand/noir-light.webp`) lit in the
+- **One light.** `StageLight` is NOIR's light from the home page (`public/brand/noir-light-480.webp`) lit in the
   product's colour (`tone`: Mizeo orange, Clareza yellow, TASTE violet), always behind the product and never over
   a word: every light sits in the page's last layer, so a block that holds one must not isolate itself.
 - **One action.** The same emphasis button opens and closes the page. A second way in is a plain link.
+- **Light to load.** Phones take a copy of each picture, cut to the part they show (`-celular`). It is made by
+  `scripts/stage-phone-pictures.mjs`, to be run after changing a picture or its focus.
 
 | Piece | What it is |
 |---|---|

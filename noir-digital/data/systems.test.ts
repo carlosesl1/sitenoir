@@ -1,9 +1,10 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import type { Picture } from "@/components/stage/Picture";
+import { phoneCopyOf } from "@/components/stage/StagePicture";
 import { getSystem, type SystemProduct, systems } from "@/data/systems";
 import systemsDictionary from "@/features/i18n/en-systems.json";
 
@@ -114,6 +115,20 @@ describe("systems", () => {
     }
   });
 
+  it.each(systems)("keeps a lighter copy of every picture of $name for phones", (system) => {
+    for (const { height, src, width } of picturesOf(system)) {
+      const copy = phoneCopyOf(src);
+      const path = join(process.cwd(), "public", copy);
+      expect(existsSync(path), copy).toBe(true);
+      expect(statSync(path).size, copy).toBeLessThan(
+        statSync(join(process.cwd(), "public", src)).size,
+      );
+      const size = webpSize(path);
+      expect(size.width, copy).toBeLessThanOrEqual(width);
+      expect(size.height, copy).toBeLessThanOrEqual(height);
+    }
+  });
+
   it.each(systems)("describes every real piece of $name", ({ opening, scene, tour }) => {
     const { cast } = opening;
     const pieces = [
@@ -126,7 +141,7 @@ describe("systems", () => {
   });
 
   it("publishes no picture that no page uses", () => {
-    const used = new Set(systems.flatMap(picturesOf).map(({ src }) => src));
+    const used = new Set(systems.flatMap(picturesOf).flatMap(({ src }) => [src, phoneCopyOf(src)]));
     const published = readdirSync(join(process.cwd(), "public/systems"));
     expect(published.filter((file) => !used.has(`/systems/${file}`))).toEqual([]);
   });

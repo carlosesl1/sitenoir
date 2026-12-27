@@ -1,8 +1,6 @@
-import Image from "next/image";
-import type { CSSProperties } from "react";
-
 import type { Picture } from "./Picture";
 import styles from "./Stage.module.css";
+import { StagePicture } from "./StagePicture";
 
 export interface MomentContent {
   /** One word, big enough to read at a glance. */
@@ -24,27 +22,13 @@ export function Moment({ focus, line, photo, piece, place, size, title }: Moment
     <li className={styles["moment"]} data-size={size}>
       <div className={styles["rim"]}>
         <div className={styles["frame"]}>
-          <Image
-            className={styles["photo"]}
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            sizes="(max-width: 767px) 100vw, 60vw"
-            style={focus ? ({ "--focus": focus } as CSSProperties) : undefined}
-          />
+          <StagePicture className={styles["photo"]} focus={focus} picture={photo} />
           <div
             className={styles["piece"]}
             data-place={place}
             data-shape={piece.width > piece.height ? "wide" : "tall"}
           >
-            <Image
-              src={piece.src}
-              alt={piece.alt}
-              width={piece.width}
-              height={piece.height}
-              sizes="(max-width: 767px) 70vw, 34vw"
-            />
+            <StagePicture picture={piece} />
           </div>
           <div className={styles["caption"]}>
             <h3>{title}</h3>

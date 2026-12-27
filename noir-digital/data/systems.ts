@@ -2,6 +2,8 @@
  * The systems NOIR builds and runs, each with a page at `/sistemas/<slug>`.
  * Only what the product already does goes here: no client counts, results or prices that are not live.
  * Words are few on purpose. A title has up to seven, a line up to eighteen, and a picture says the rest.
+ * Phones take a copy of each picture, cut around its focus. After changing either, run
+ * `node scripts/stage-phone-pictures.mjs`.
  */
 
 import type { SpectralTone } from "@/components/filament/FilamentPaths";

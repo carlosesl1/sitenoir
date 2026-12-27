@@ -80,7 +80,7 @@
       color-mix(in oklab, var(--tone-deep) 40%, transparent)
     );
   mask:
-    url("/brand/noir-light.webp") center / 100% 100% no-repeat,
+    url("/brand/noir-light-480.webp") center / 100% 100% no-repeat,
     radial-gradient(closest-side, #000 34%, transparent 88%),
     linear-gradient(transparent 16%, #000 50%, #000 60%, transparent 82%);
   mask-composite: intersect;

@@ -39,19 +39,9 @@ export function SystemCast({
   }
   return (
     <div className={styles["players"]}>
-      <Device
-        kind="wide"
-        priority={priority}
-        sizes="(max-width: 767px) 150vw, 1080px"
-        screen={translate(cast.wide)}
-      />
+      <Device kind="wide" priority={priority} screen={translate(cast.wide)} />
       <Spark />
-      <Device
-        kind="phone"
-        priority={priority}
-        sizes="(max-width: 767px) 62vw, 280px"
-        screen={translate(cast.phone)}
-      />
+      <Device kind="phone" priority={priority} screen={translate(cast.phone)} />
     </div>
   );
 }
