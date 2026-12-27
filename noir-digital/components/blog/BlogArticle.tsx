@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import type { ReactNode } from "react";
 
-import { BLOG_COVER_HEIGHT, BLOG_COVER_WIDTH, BlogCard } from "@/components/blog/BlogCard";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { BlogCover } from "@/components/blog/BlogCover";
 import { BlogFooter } from "@/components/blog/BlogFooter";
 import { SpectrumContactCta } from "@/components/contact/SpectrumContactCta";
 import type { BlogBlock, BlogInline } from "@/features/blog/markdown";
@@ -98,14 +98,7 @@ export function BlogArticle({
       </header>
 
       <figure className={styles["cover"]}>
-        <Image
-          src={post.image.src}
-          alt={post.image.alt}
-          width={BLOG_COVER_WIDTH}
-          height={BLOG_COVER_HEIGHT}
-          priority
-          sizes="(max-width: 767px) calc(100vw - 34px), 92vw"
-        />
+        <BlogCover image={post.image} priority />
       </figure>
 
       <div className={styles["articleGrid"]}>

@@ -1,8 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { phoneCoverOf } from "@/components/blog/BlogCover";
 import { parseInline, parseMarkdown, slugifyHeading } from "@/features/blog/markdown";
 import { formatBlogDate } from "@/features/blog/post-types";
 import { createBlogPost, getAllBlogPosts, sortBlogPosts } from "@/features/blog/posts";
@@ -127,6 +128,17 @@ describe("blog posts", () => {
       expect(post.blocks.length, post.slug).toBeGreaterThan(3);
       expect(post.description.length, post.slug).toBeLessThanOrEqual(200);
       expect(existsSync(join(process.cwd(), "public", post.image.src)), post.image.src).toBe(true);
+    }
+  });
+
+  it("keeps a lighter copy of every cover for phones", () => {
+    for (const { image, slug } of getAllBlogPosts()) {
+      const [cover, copy] = [image.src, phoneCoverOf(image.src)].map((file) =>
+        statSync(join(process.cwd(), "public", file), { throwIfNoEntry: false }),
+      );
+      // To make it: node scripts/blog-cover.mjs <slug>
+      expect(copy, `${slug} has no copy for phones`).toBeDefined();
+      expect(copy?.size, slug).toBeLessThan(cover?.size ?? 0);
     }
   });
 });
