@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { cleanup, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Lineup } from "@/components/stage/Lineup";
@@ -53,13 +54,21 @@ describe("Lineup", () => {
 });
 
 describe("StageLight", () => {
-  it("asks early for the same picture that the styles use", () => {
-    render(<StageLight />);
+  it("asks for the picture of the styles in the head of the exported page", () => {
+    const page = renderToString(
+      <html lang="pt-BR">
+        <head />
+        <body>
+          <StageLight />
+        </body>
+      </html>,
+    );
 
-    const early = document.head.querySelector(`link[rel="preload"][href="${STAGE_LIGHT_SHAPE}"]`);
-    expect(early).toHaveAttribute("as", "image");
+    const [head = ""] = page.split("<body>");
+    const early = head.match(/<link rel="preload"[^>]*>/)?.[0];
+    expect(early).toContain(`href="${STAGE_LIGHT_SHAPE}"`);
     // Browsers ask for the picture of a mask this way. Without it, they would load it twice.
-    expect(early).toHaveAttribute("crossorigin", "");
+    expect(early).toContain('as="image" crossorigin=""');
     const css = readFileSync(join(process.cwd(), "components/stage/Stage.module.css"), "utf8");
     expect(css).toContain(`url("${STAGE_LIGHT_SHAPE}")`);
   });
