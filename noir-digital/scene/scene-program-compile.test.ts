@@ -1,29 +1,34 @@
-import { PerspectiveCamera, Scene, WebGLRenderTarget } from "three";
+import { MeshBasicMaterial, PerspectiveCamera, Scene, WebGLRenderTarget } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   compileScenePrograms,
-  SCENE_COMPILE_ASYNC_TIMEOUT_MS,
+  SCENE_COMPILE_TIMEOUT_MS,
   type SceneProgramCompiler,
 } from "@/scene/scene-program-compile";
 
-/** Keeps the surface each compilation ran on, which is what decides the programs three builds. */
+/** One material, and the surface each compilation ran on, which is what decides the programs three builds. */
 function createRenderer(overrides: Partial<SceneProgramCompiler> = {}) {
   const initialTarget = new WebGLRenderTarget(4, 4);
   const compiledOn: (WebGLRenderTarget | null)[] = [];
+  const program = { ready: true };
+  const properties: { currentProgram?: { isReady: () => boolean } } = {
+    currentProgram: { isReady: () => program.ready },
+  };
   let target: WebGLRenderTarget | null = initialTarget;
-  const compile = vi.fn(() => {
-    compiledOn.push(target);
-  });
   const renderer: SceneProgramCompiler = {
-    compile,
+    compile: () => {
+      compiledOn.push(target);
+      return new Set([new MeshBasicMaterial()]);
+    },
     getRenderTarget: () => target,
+    properties: { get: () => properties },
     setRenderTarget: (nextTarget) => {
       target = nextTarget;
     },
     ...overrides,
   };
-  return { compile, compiledOn, initialTarget, readTarget: () => target, renderer };
+  return { compiledOn, initialTarget, program, properties, readTarget: () => target, renderer };
 }
 
 describe("scene program compilation", () => {
@@ -34,54 +39,68 @@ describe("scene program compilation", () => {
     vi.useRealTimers();
   });
 
-  it("uses parallel shader compilation when the renderer supports it", async () => {
-    const compileAsync = vi.fn().mockResolvedValue(undefined);
-    const { compile, renderer } = createRenderer({ compileAsync });
+  it("waits until every program is ready", async () => {
+    vi.useFakeTimers();
+    const { program, renderer } = createRenderer();
+    program.ready = false;
+    const settled = vi.fn();
+    void compileScenePrograms(renderer, scene, camera, "buffer").then(settled);
 
-    await expect(compileScenePrograms(renderer, scene, camera, "buffer")).resolves.toBe("async");
-    expect(compileAsync).toHaveBeenCalledWith(scene, camera);
-    expect(compile).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(settled).not.toHaveBeenCalled();
+
+    program.ready = true;
+    await vi.advanceTimersByTimeAsync(20);
+    expect(settled).toHaveBeenCalledWith("async");
   });
 
-  it("falls back to synchronous compilation when compileAsync is unavailable", async () => {
-    const { compile, renderer } = createRenderer();
+  it("stops waiting for a material that was thrown away", async () => {
+    vi.useFakeTimers();
+    const { program, properties, renderer } = createRenderer();
+    program.ready = false;
+    const settled = vi.fn();
+    void compileScenePrograms(renderer, scene, camera, "buffer").then(settled);
 
-    await expect(compileScenePrograms(renderer, scene, camera, "buffer")).resolves.toBe("sync");
-    expect(compile).toHaveBeenCalledWith(scene, camera);
+    delete properties.currentProgram;
+    await vi.advanceTimersByTimeAsync(20);
+
+    expect(settled).toHaveBeenCalledWith("async");
   });
 
-  it("avoids compileAsync when parallel shader compilation is unsupported", async () => {
-    const compileAsync = vi.fn().mockResolvedValue(undefined);
+  it("goes on when the programs take too long", async () => {
+    vi.useFakeTimers();
+    const { program, renderer } = createRenderer();
+    program.ready = false;
+    const result = compileScenePrograms(renderer, scene, camera, "buffer");
+
+    await vi.advanceTimersByTimeAsync(SCENE_COMPILE_TIMEOUT_MS + 20);
+
+    await expect(result).resolves.toBe("sync");
+  });
+
+  it("does not wait where the browser cannot tell when a program is ready", async () => {
     const getExtension = vi.fn().mockReturnValue(null);
-    const { compile, renderer } = createRenderer({
-      compileAsync,
+    const { compiledOn, program, renderer } = createRenderer({
       getContext: () => ({ getExtension }),
     });
+    program.ready = false;
 
     await expect(compileScenePrograms(renderer, scene, camera, "buffer")).resolves.toBe("sync");
     expect(getExtension).toHaveBeenCalledWith("KHR_parallel_shader_compile");
-    expect(compileAsync).not.toHaveBeenCalled();
-    expect(compile).toHaveBeenCalledWith(scene, camera);
+    expect(compiledOn).toHaveLength(1);
   });
 
-  it("falls back to synchronous compilation when compileAsync rejects", async () => {
-    const compileAsync = vi.fn().mockRejectedValue(new Error("parallel compile unavailable"));
-    const { compile, renderer } = createRenderer({ compileAsync });
+  it("reports a scene that cannot be compiled", async () => {
+    const { initialTarget, readTarget, renderer } = createRenderer({
+      compile: () => {
+        throw new Error("lost context");
+      },
+    });
 
-    await expect(compileScenePrograms(renderer, scene, camera, "buffer")).resolves.toBe("sync");
-    expect(compile).toHaveBeenCalledWith(scene, camera);
-  });
-
-  it("falls back when parallel compilation does not settle", async () => {
-    vi.useFakeTimers();
-    const compileAsync = vi.fn(() => new Promise(() => undefined));
-    const { compile, renderer } = createRenderer({ compileAsync });
-    const result = compileScenePrograms(renderer, scene, camera, "buffer");
-
-    await vi.advanceTimersByTimeAsync(SCENE_COMPILE_ASYNC_TIMEOUT_MS);
-
-    await expect(result).resolves.toBe("sync");
-    expect(compile).toHaveBeenCalledWith(scene, camera);
+    await expect(compileScenePrograms(renderer, scene, camera, "buffer")).rejects.toThrow(
+      "lost context",
+    );
+    expect(readTarget()).toBe(initialTarget);
   });
 
   it("builds the programs for the surface the scene will be drawn on", async () => {
@@ -97,22 +116,14 @@ describe("scene program compilation", () => {
   });
 
   it("hands the renderer back its surface while the programs are still being built", async () => {
-    let finish: () => void = () => undefined;
-    const surfaces: (WebGLRenderTarget | null)[] = [];
-    const { initialTarget, readTarget, renderer } = createRenderer({
-      compileAsync: () => {
-        surfaces.push(readTarget());
-        return new Promise<void>((resolve) => {
-          finish = resolve;
-        });
-      },
-    });
+    const { compiledOn, initialTarget, program, readTarget, renderer } = createRenderer();
+    program.ready = false;
 
     const result = compileScenePrograms(renderer, scene, camera, "screen");
-    expect(surfaces).toEqual([null]);
+    expect(compiledOn).toEqual([null]);
     expect(readTarget()).toBe(initialTarget);
 
-    finish();
+    program.ready = true;
     await expect(result).resolves.toBe("async");
   });
 });
