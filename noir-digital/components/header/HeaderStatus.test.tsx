@@ -1,10 +1,43 @@
 import { act, cleanup, render } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { HeaderStatus } from "./HeaderStatus";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it("opens with the current time, never with the time of the export", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-27T02:33:00.000Z"), toFake: ["Date"] });
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(<HeaderStatus />);
+  document.body.append(container);
+  const exportedText = container.textContent;
+
+  vi.setSystemTime(new Date("2026-12-27T18:04:00.000Z"));
+  const onRecoverableError = vi.fn();
+  const root = await act(async () =>
+    hydrateRoot(container, <HeaderStatus />, { onRecoverableError }),
+  );
+  expect(container).toHaveTextContent("GMT-3 BR 15:04");
+  expect(exportedText).not.toMatch(/\d{2}:\d{2}/);
+  expect(onRecoverableError).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+  container.remove();
+});
+
+it("turns the minute on time while the page stays open", () => {
+  vi.useFakeTimers({
+    now: new Date("2026-12-27T18:04:59.000Z"),
+    toFake: ["Date", "setInterval", "clearInterval"],
+  });
+  const { container } = render(<HeaderStatus />);
+  expect(container).toHaveTextContent("GMT-3 BR 15:04");
+  act(() => vi.advanceTimersByTime(1_000));
+  expect(container).toHaveTextContent("GMT-3 BR 15:05");
 });
 
 it("hides over a footer taller than the viewport, then returns when it leaves", () => {
