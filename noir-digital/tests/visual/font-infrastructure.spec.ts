@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 const requiredFonts = [
   {
     family: "TikTok Sans",
-    path: "/assets/v1/fonts/TikTokSans.woff2",
+    path: "/assets/v1/fonts/TikTokSans-latin.woff2",
     range: "400 700",
     weights: [400, 700],
   },
@@ -79,6 +79,7 @@ for (const viewport of viewports) {
     for (const font of requiredFonts) {
       expect(loadedResources).toContain(font.path);
     }
+    expect(loadedResources).not.toContain("/assets/v1/fonts/TikTokSans.woff2");
 
     const horizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

@@ -16,10 +16,18 @@ SOURCES = ROOT / "asset-sources"
 OUTPUT = ROOT / "public" / "assets" / "v1"
 DEFAULT_UNICODES = "U+0000-024F,U+1E00-1EFF,U+2000-214F"
 TIKTOK_UNICODES = "U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2122,U+2190-2199"
+# What Portuguese and English need: the only TikTok Sans file every page downloads. Changing this set
+# takes a new file name, because /assets/v1/ is served as immutable, and styles/fonts.css has to list
+# whatever the set leaves out.
+TIKTOK_LATIN_UNICODES = (
+    "U+0020-007E,U+00A0-00FF,U+2002-200B,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,"
+    "U+20AC,U+2122,U+2190-2193,U+2197"
+)
 TIKTOK_LAYOUT_FEATURES = "rvrn,ccmp,kern,liga,clig,calt,locl,mark,mkmk"
 GENERATED_ASSET_PATHS = (
     Path("fonts/DepartureMono.woff2"),
     Path("fonts/TikTokSans.woff2"),
+    Path("fonts/TikTokSans-latin.woff2"),
     Path("model/contact.glb"),
     Path("stickers/atlas-mobile.webp"),
     Path("stickers/atlas.webp"),
@@ -85,14 +93,18 @@ def subset_font(
 
 
 def build_fonts() -> None:
-    subset_font(
-        SOURCES / "fonts" / "TikTokSans.ttf",
-        OUTPUT / "fonts" / "TikTokSans.woff2",
-        ("wght=400:700", "wdth=100:120", "opsz=12:36", "slnt=0"),
-        TIKTOK_UNICODES,
-        TIKTOK_LAYOUT_FEATURES,
-        False,
-    )
+    for output_name, unicodes in (
+        ("TikTokSans.woff2", TIKTOK_UNICODES),
+        ("TikTokSans-latin.woff2", TIKTOK_LATIN_UNICODES),
+    ):
+        subset_font(
+            SOURCES / "fonts" / "TikTokSans.ttf",
+            OUTPUT / "fonts" / output_name,
+            ("wght=400:700", "wdth=100:120", "opsz=12:36", "slnt=0"),
+            unicodes,
+            TIKTOK_LAYOUT_FEATURES,
+            False,
+        )
     (OUTPUT / "fonts" / "GeistMono.woff2").unlink(missing_ok=True)
     subset_font(
         SOURCES / "fonts" / "DepartureMono-Regular.otf",

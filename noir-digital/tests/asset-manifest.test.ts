@@ -20,6 +20,7 @@ const requiredBinaryAssets = [
 
 const optimizedAssets = [
   { path: "assets/v1/fonts/TikTokSans.woff2", signature: signatures.woff2 },
+  { path: "assets/v1/fonts/TikTokSans-latin.woff2", signature: signatures.woff2 },
   { path: "assets/v1/fonts/DepartureMono.woff2", signature: signatures.woff2 },
   { path: "assets/v1/model/hello-6991848c1d51.glb", signature: signatures.glb },
   { path: "assets/v1/model/cursor-a69d5b3f772e.glb", signature: signatures.glb },
@@ -105,11 +106,31 @@ test("keeps both sticker atlases within the initial-load performance budget", as
 
 test("subsets TikTok Sans without removing its visual variable axes", async () => {
   const font = await readFile(path.join(process.cwd(), "public/assets/v1/fonts/TikTokSans.woff2"));
+  const latinFont = await readFile(
+    path.join(process.cwd(), "public/assets/v1/fonts/TikTokSans-latin.woff2"),
+  );
   const pipeline = await readFile(path.join(process.cwd(), "scripts/optimize-assets.py"), "utf8");
 
   expect(font.byteLength).toBeGreaterThan(100 * 1024);
   expect(font.byteLength).toBeLessThan(120 * 1024);
+  expect(latinFont.byteLength).toBeGreaterThan(60 * 1024);
+  expect(latinFont.byteLength).toBeLessThan(80 * 1024);
   expect(pipeline).toContain('("wght=400:700", "wdth=100:120", "opsz=12:36", "slnt=0")');
+});
+
+test("asks every page for the light TikTok Sans and keeps the full one for other languages", async () => {
+  const layout = await readFile(path.join(process.cwd(), "app/layout.tsx"), "utf8");
+  const fontsCss = await readFile(path.join(process.cwd(), "styles/fonts.css"), "utf8");
+  const [light, full] = fontsCss.split("@font-face").filter((rule) => rule.includes("TikTokSans"));
+
+  expect(layout).toContain('preload("/assets/v1/fonts/TikTokSans-latin.woff2"');
+  expect(layout).not.toContain("/TikTokSans.woff2");
+  expect(light).toContain("/TikTokSans-latin.woff2");
+  expect(light).not.toContain("unicode-range");
+  expect(full).toContain("/TikTokSans.woff2");
+  // Basic Latin and Latin-1 in this range would bring the full file back to every page.
+  expect(full).toMatch(/unicode-range:\s*U\+0100-024F/);
+  expect(full).not.toMatch(/U\+00/);
 });
 
 test("content-hashes the two critical hero models and serves GLB with immutable caching", async () => {
@@ -124,9 +145,7 @@ test("content-hashes the two critical hero models and serves GLB with immutable 
 
   const htaccess = await readFile(path.join(process.cwd(), "public/.htaccess"), "utf8");
   expect(htaccess).toMatch(/AddType\s+model\/gltf-binary\s+\.glb/);
-  expect(htaccess).toContain(
-    '<FilesMatch "^(?:hello|cursor|noir-adjusted)-[a-f0-9]{12}\\.glb$">',
-  );
+  expect(htaccess).toContain('<FilesMatch "^(?:hello|cursor|noir-adjusted)-[a-f0-9]{12}\\.glb$">');
   expect(htaccess).toContain(
     'SetEnvIf Request_URI "^/(?:_next/static|assets/v1)/" immutable_asset',
   );
@@ -162,7 +181,8 @@ test("uses only TikTok Sans and Departure Mono across the runtime typography sys
   );
   const fontsCss = sources[0] ?? "";
 
-  expect(fontsCss.match(/@font-face/g)).toHaveLength(2);
+  const families = Array.from(fontsCss.matchAll(/font-family: "([^"]+)"/g), ([, family]) => family);
+  expect(new Set(families)).toEqual(new Set(["TikTok Sans", "Departure Mono"]));
   expect(sources.join("\n")).not.toContain("Geist Mono");
   await expect(
     access(path.join(process.cwd(), "public/assets/v1/fonts/GeistMono.woff2")),

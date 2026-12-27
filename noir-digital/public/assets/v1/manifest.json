@@ -12,6 +12,11 @@
       "sha256": "9a1541f2312f93e8e7910326f8a97a3f6e9033585ca494de4b876168c74f9152"
     },
     {
+      "path": "fonts/TikTokSans-latin.woff2",
+      "bytes": 74168,
+      "sha256": "2ea134bc525ea3062326ccadf634cebc5eca9a886ebefaeb5be518fda316909a"
+    },
+    {
       "path": "model/contact.glb",
       "bytes": 10688,
       "sha256": "551d0148de55b6c39f9ac420de57c83fb12181ba77a9b882fc39ad14b4e24d6b"
