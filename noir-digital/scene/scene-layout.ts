@@ -23,6 +23,8 @@ export interface SceneLayout {
   readonly stickers: readonly StickerTransform[];
 }
 
+export type HeroSceneLayout = Pick<SceneLayout, "hero" | "pointer">;
+
 export interface PrincipleSceneLayout {
   readonly stickerVisibility: number;
 }
@@ -179,7 +181,7 @@ export const sceneLayouts = {
   },
   tablet: {
     hero: { position: [-0.1, 1.65, 2], rotation: [0, 4, 0], scale: 15.1 },
-    pointer: { position: [5.8, -2.2, -3], rotation: [0, 0, 0], scale: 0.069 },
+    pointer: { position: [8, -2.2, -3], rotation: [0, 0, 0], scale: 0.069 },
     contact: { position: [0, -1, 0], rotation: [0, 0, 0], scale: 17 },
     stickers: createStickerLayout("tablet"),
   },
@@ -191,37 +193,38 @@ export const sceneLayouts = {
   },
 } as const satisfies Readonly<Record<ViewportFamily, SceneLayout>>;
 
-const SHORT_VIEWPORT_HEIGHT = 720;
-const REFERENCE_VIEWPORT_HEIGHT = 515;
-const SHORT_VIEWPORT_SCALE_BOOST = 1.05;
-const SHORT_VIEWPORT_X_SHIFT = 6.4;
-const SHORT_VIEWPORT_Y_LIFT = 8.5;
+/** From this shape on there is room beside the letters, so a phone on its side takes the desktop's composition. */
+const WIDE_SCREEN_ASPECT = 1.75;
+/** How wide the glass letters are drawn for each unit of scale, as a share of the height of the screen. */
+const LETTERS_WIDTH_PER_SCALE = 0.0463;
+/** The most of the width the letters may take. */
+const LETTERS_MAX_WIDTH = 0.84;
+/** How far right the arrow may stand, times the shape of the screen, before its tip gets too close to the side. */
+const ARROW_MAX_X = 7.2;
 
-export function resolveHeroSceneLayout(width: number, height: number): ModelTransform {
+/**
+ * The scene is drawn by the height of the screen, so a low notebook gets the same composition as a tall one, smaller.
+ * On an upright screen the same height would push the letters and the arrow past the sides: there the width holds them.
+ */
+export function resolveHeroSceneLayout(width: number, height: number): HeroSceneLayout {
   const family = resolveViewportFamily(width);
-  const base = sceneLayouts[family].hero;
-  if (family === "mobile" || height >= SHORT_VIEWPORT_HEIGHT) return base;
-
-  const heightCompactness = Math.min(
-    1,
-    Math.max(
-      0,
-      (SHORT_VIEWPORT_HEIGHT - height) /
-        (SHORT_VIEWPORT_HEIGHT - REFERENCE_VIEWPORT_HEIGHT),
-    ),
-  );
-  const aspectRatio = width / Math.max(1, height);
-  const aspectCompactness = Math.min(1, Math.max(0, (aspectRatio - 2.2) / 0.3));
-  const compactness = Math.max(heightCompactness, aspectCompactness);
+  const aspect = width / Math.max(1, height);
+  const wide = family === "tablet" && aspect >= WIDE_SCREEN_ASPECT;
+  const { hero, pointer } = sceneLayouts[wide ? "desktop" : family];
+  const lettersWidth = hero.scale * LETTERS_WIDTH_PER_SCALE * height;
+  const fit = Math.min(1, (width * LETTERS_MAX_WIDTH) / Math.max(1, lettersWidth));
 
   return {
-    position: [
-      base.position[0] + SHORT_VIEWPORT_X_SHIFT * compactness,
-      base.position[1] + SHORT_VIEWPORT_Y_LIFT * compactness,
-      base.position[2],
-    ],
-    rotation: base.rotation,
-    scale: base.scale * (1 + SHORT_VIEWPORT_SCALE_BOOST * compactness),
+    hero: { ...hero, scale: hero.scale * fit },
+    pointer: {
+      ...pointer,
+      position: [
+        Math.min(pointer.position[0], aspect * ARROW_MAX_X),
+        pointer.position[1],
+        pointer.position[2],
+      ],
+      scale: pointer.scale * fit,
+    },
   };
 }
 

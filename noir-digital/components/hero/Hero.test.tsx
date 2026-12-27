@@ -157,7 +157,7 @@ describe("Hero", () => {
     expect(css).toContain('[data-scramble-measure="true"]');
     expect(css).not.toContain(".actionRow::before");
     expect(css).toMatch(
-      /@media \(min-width: 768px\)[\s\S]*\.actionRow\s*\{[^}]*top:\s*calc\(81\.5svh \+ 24px\)[^}]*right:\s*auto[^}]*left:\s*50%[^}]*width:\s*min\(calc\(100vw - 64px\), 840px\)[^}]*max-width:\s*840px[^}]*transform:\s*translateX\(-50%\)/,
+      /@media \(min-width: 768px\)[\s\S]*\.actionRow\s*\{[^}]*top:\s*min\(calc\(81\.5svh \+ 24px\), calc\(100svh - 111px\)\)[^}]*right:\s*auto[^}]*left:\s*50%[^}]*width:\s*min\(calc\(100vw - 64px\), 840px\)[^}]*max-width:\s*840px[^}]*transform:\s*translateX\(-50%\)/,
     );
     expect(css).toMatch(
       /@media \(min-width: 768px\)[\s\S]*\.heroCtaSlot\s*\{[^}]*grid-column:\s*3[^}]*padding-left:\s*0[^}]*border-left:\s*0/,
@@ -169,14 +169,14 @@ describe("Hero", () => {
       /@media \(min-width: 768px\) and \(max-width: 1279px\)[\s\S]*\.headline\s*\{[^}]*top:\s*calc\(57svh \+ 20px\)/,
     );
     expect(css).toMatch(
-      /@media \(min-width: 768px\) and \(max-width: 1279px\)[\s\S]*\.actionRow\s*\{[^}]*top:\s*calc\(80\.5svh \+ 20px\)/,
+      /@media \(min-width: 768px\) and \(max-width: 1279px\)[\s\S]*\.actionRow\s*\{[^}]*top:\s*min\(calc\(80\.5svh \+ 20px\), calc\(100svh - 111px\)\)/,
+    );
+    expect(css).toMatch(/\.headline\s*\{[^}]*font:\s*var\(--role-display-hero\)/);
+    expect(tokens).toMatch(
+      /--role-display-hero:\s*700 min\(var\(--type-display-l\), max\(1\.5rem, calc\(15\.2vh - 27\.5px\)\)\)/,
     );
     expect(css).toMatch(
-      /@media \(min-width: 768px\) and \(max-height: 720px\)[\s\S]*\.headline\s*\{[^}]*top:\s*calc\(18\.5svh \+ 20px\)[^}]*left:\s*var\(--text-axis\)/,
-    );
-    expect(css).toMatch(/\.headline\s*\{[^}]*font:\s*var\(--role-display-l\)/);
-    expect(css).toMatch(
-      /@media \(min-width: 768px\) and \(max-height: 720px\)[\s\S]*\.actionRow\s*\{[^}]*top:\s*calc\(66\.8svh \+ 20px\)[^}]*right:\s*auto[^}]*left:\s*50%[^}]*width:\s*min\(calc\(100vw - 64px\), 840px\)[^}]*max-width:\s*840px[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 1px minmax\(220px, 260px\)[^}]*column-gap:\s*clamp\(24px, 3vw, 40px\)/,
+      /@media \(max-width: 1023px\) and \(max-height: 520px\)[\s\S]*\.desktopSupport\s*\{[^}]*display:\s*none/,
     );
     expect(css).toMatch(
       /@media \(min-width: 768px\) and \(max-width: 899px\)[\s\S]*\.actionRow\s*\{[^}]*width:\s*calc\(100vw - 64px\)[^}]*max-width:\s*760px[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 1px minmax\(200px, 220px\)[^}]*column-gap:\s*16px/,

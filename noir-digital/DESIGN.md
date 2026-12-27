@@ -48,6 +48,7 @@ with `font: var(--role-x)`; no screen sets its own size, weight or line height.
 | Role | Size | Weight / line | Family | Use |
 |---|---|---|---|---|
 | `--role-display-l` | `clamp(2.5rem, 5.4vw, 5.75rem)`, `7.6vw` on phones | 700 / 0.98 | Sans | Opens a screen: hero, mission, principles, closing, case and legal titles |
+| `--role-display-hero` | the same, held at `max(1.5rem, 15.2vh - 27.5px)` | 700 / 0.98 | Sans | The home page's title, which shares the first screen with the letters |
 | `--role-display-m` | `clamp(1.75rem, 3vw, 3rem)`, `6.6vw` on phones | 700 / 1 | Sans | Opens a section or column |
 | `--role-title` | `clamp(1.5rem, 2.2vw, 2rem)` | 600 / 1.1 | Sans | Legal section titles, project and channel names |
 | `--role-subtitle` | `1.25rem` | 600 / 1.25 | Sans | Titles inside lists and cards |
@@ -71,6 +72,11 @@ Rules that come with the roles:
 
 - **One text axis.** Left-aligned text starts at `--text-axis`: 66px from 768px up, 26px below, 18px under
   360px. Brand, titles, labels and the status bar all share it.
+- **The shape of the screen decides, not only its width.** The home page opens with one composition: the letters,
+  the title under them and the button beside its last line. It follows the height, so a notebook with 550px left
+  gets the picture of a tall monitor, smaller. On an upright screen the width holds the letters and the arrow
+  back (`resolveHeroSceneLayout`). Screens to check: 360x660, 390x664, 820x1180, 844x390, 1024x768, 1280x551,
+  1366x641, 1536x730 and 1920x945. `tests/interaction/screens.spec.ts` looks for text over text on them.
 - **Page gutter.** `--page-inline` and `--site-grid-inset`: 56px, 16px on phones.
 - **Spacing.** `--space-*` is the 4px scale for new work. Most existing screens still use their own values.
 - **Lines.** One-pixel hairlines separate things on the home, cases, blog and legal pages; cards have no shadows.

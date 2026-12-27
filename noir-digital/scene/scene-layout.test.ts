@@ -4,6 +4,7 @@ import {
   principleSceneLayouts,
   resolveHeroSceneLayout,
   resolveViewportFamily,
+  type SceneLayout,
   sceneLayouts,
 } from "@/scene/scene-layout";
 
@@ -45,7 +46,7 @@ describe("sceneLayouts", () => {
       scale: 0.032,
     });
     expect(sceneLayouts.tablet.pointer).toEqual({
-      position: [5.8, -2.2, -3],
+      position: [8, -2.2, -3],
       rotation: [0, 0, 0],
       scale: 0.069,
     });
@@ -87,29 +88,53 @@ describe("sceneLayouts", () => {
 });
 
 describe("resolveHeroSceneLayout", () => {
-  it("preserves the base transform at regular desktop heights", () => {
-    expect(resolveHeroSceneLayout(1308, 720)).toEqual(sceneLayouts.desktop.hero);
+  const compositionOf = ({ hero, pointer }: SceneLayout) => ({ hero, pointer });
+
+  it.each([
+    [1536, 730],
+    [1920, 945],
+    [1366, 641],
+    [1280, 551],
+    [2048, 686],
+    [2560, 1080],
+  ])("draws a %sx%s screen with the same composition, whatever its height", (width, height) => {
+    expect(resolveHeroSceneLayout(width, height)).toEqual(compositionOf(sceneLayouts.desktop));
   });
 
-  it("enlarges and lifts the hero on wide, short viewports", () => {
-    const layout = resolveHeroSceneLayout(1308, 515);
-
-    expect(layout.scale).toBeCloseTo(42.4, 1);
-    expect(layout.position[0]).toBeCloseTo(6.3, 1);
-    expect(layout.position[1]).toBeCloseTo(10.4, 1);
-    expect(layout.rotation).toEqual(sceneLayouts.desktop.hero.rotation);
+  it.each([
+    [844, 390],
+    [932, 430],
+    [1093, 526],
+  ])("gives a low and wide %sx%s screen the desktop's composition", (width, height) => {
+    expect(resolveHeroSceneLayout(width, height)).toEqual(compositionOf(sceneLayouts.desktop));
   });
 
-  it("keeps the full compact composition on ultra-wide desktop viewports", () => {
-    const layout = resolveHeroSceneLayout(2048, 686);
-
-    expect(layout.scale).toBeCloseTo(42.4, 1);
-    expect(layout.position[0]).toBeCloseTo(6.3, 1);
-    expect(layout.position[1]).toBeCloseTo(10.4, 1);
+  it("keeps tablets on their side and phones on their own composition", () => {
+    expect(resolveHeroSceneLayout(1024, 768)).toEqual(compositionOf(sceneLayouts.tablet));
+    expect(resolveHeroSceneLayout(390, 664)).toEqual(compositionOf(sceneLayouts.mobile));
+    expect(resolveHeroSceneLayout(390, 844)).toEqual(compositionOf(sceneLayouts.mobile));
   });
 
-  it("does not alter the mobile hero", () => {
-    expect(resolveHeroSceneLayout(390, 515)).toEqual(sceneLayouts.mobile.hero);
+  /** Measured on the drawn page: the glass word and half of the arrow, for each unit of scale, over the height. */
+  const LETTERS_WIDTH = 0.0463;
+  const ARROW_HALF_WIDTH = 0.662;
+  /** The camera sees this many units from the top to the bottom of the screen at the arrow's depth. */
+  const VISIBLE_UNITS = 2 * (24 + 3) * Math.tan((19 * Math.PI) / 180);
+
+  it.each([
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+    [344, 882],
+    [1080, 1920],
+    [1440, 2560],
+  ])("keeps the letters and the arrow inside an upright %sx%s screen", (width, height) => {
+    const { hero, pointer } = resolveHeroSceneLayout(width, height);
+    const arrowTip =
+      width / 2 + (pointer.position[0] / VISIBLE_UNITS + pointer.scale * ARROW_HALF_WIDTH) * height;
+
+    expect(hero.scale * LETTERS_WIDTH * height).toBeLessThanOrEqual(width * 0.84 + 0.01);
+    expect(arrowTip).toBeLessThan(width * 0.96);
   });
 });
 

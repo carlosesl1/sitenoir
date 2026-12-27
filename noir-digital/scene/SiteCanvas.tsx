@@ -2,7 +2,7 @@
 
 import { Canvas, useThree } from "@react-three/fiber";
 import { useScroll as useMotionScroll, useReducedMotion } from "motion/react";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
 
 import { usePrincipleScene } from "@/features/principles/PrincipleSceneProvider";
@@ -22,7 +22,7 @@ import { scheduleProgressiveSceneBoot } from "@/scene/progressive-scene-boot";
 import { SceneErrorBoundary } from "@/scene/SceneErrorBoundary";
 import { SiteCameraRig } from "@/scene/SiteCameraRig";
 import { waitForRenderedFrame } from "@/scene/scene-first-frame";
-import { resolveHeroSceneLayout, resolveViewportFamily, sceneLayouts } from "@/scene/scene-layout";
+import { resolveHeroSceneLayout } from "@/scene/scene-layout";
 import { compileScenePrograms } from "@/scene/scene-program-compile";
 import { resolveSceneQualityConfig, type SceneQuality } from "@/scene/scene-quality";
 import { resetSceneReadiness, signalSceneSettled } from "@/scene/scene-readiness";
@@ -57,8 +57,7 @@ function HeroSceneContent({
 }: HeroSceneContentProps) {
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = sceneLayouts[resolveViewportFamily(width)];
-  const heroLayout = resolveHeroSceneLayout(width, height);
+  const layout = useMemo(() => resolveHeroSceneLayout(width, height), [height, width]);
   const [compiled, setCompiled] = useState(false);
   const markCompiled = useCallback(() => setCompiled(true), []);
 
@@ -68,7 +67,7 @@ function HeroSceneContent({
       <group visible={compiled}>
         <HeroModel
           heroGlassVariant={heroGlassVariant}
-          layout={heroLayout}
+          layout={layout.hero}
           reducedMotion={reducedMotion}
           scrollProgress={scrollProgress}
         />

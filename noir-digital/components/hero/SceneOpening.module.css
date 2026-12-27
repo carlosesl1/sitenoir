@@ -136,11 +136,3 @@
     top: 37svh;
   }
 }
-
-/* On a short screen the title takes the left side, so the symbol stands beside it. */
-@media (min-width: 768px) and (max-height: 720px) {
-  .symbol {
-    top: 45svh;
-    left: 78%;
-  }
-}
