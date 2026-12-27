@@ -45,7 +45,7 @@ export default async function SystemRoute({ params }: SystemPageProps) {
   return (
     <ScrollProvider>
       <PrincipleSceneProvider>
-        <SiteHeader sectionLinksBase="/" />
+        <SiteHeader contactOnFirstScreen sectionLinksBase="/" />
         <main id="main-content">
           <SystemPage
             others={systems.filter((candidate) => candidate.slug !== system.slug)}

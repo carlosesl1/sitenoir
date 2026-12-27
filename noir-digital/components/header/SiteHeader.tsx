@@ -15,10 +15,15 @@ import { type SectionTarget, sectionSelector } from "@/features/scroll/scroll-ta
 import styles from "./Header.module.css";
 
 interface SiteHeaderProps {
+  /** The page opens with a contact action on screen, so the floating WhatsApp button waits for it to leave. */
+  readonly contactOnFirstScreen?: boolean;
   readonly sectionLinksBase?: string;
 }
 
-export function SiteHeader({ sectionLinksBase }: SiteHeaderProps = {}) {
+export function SiteHeader({
+  contactOnFirstScreen = false,
+  sectionLinksBase,
+}: SiteHeaderProps = {}) {
   const { t } = useLanguage();
   const { scrollTo } = useScroll();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -123,7 +128,7 @@ export function SiteHeader({ sectionLinksBase }: SiteHeaderProps = {}) {
         ) : null}
       </AnimatePresence>
       {sectionLinksBase ? null : <HeaderStatus hidden={menuLayerActive} />}
-      <FloatingWhatsApp hidden={menuLayerActive} />
+      <FloatingWhatsApp contactOnFirstScreen={contactOnFirstScreen} hidden={menuLayerActive} />
     </header>
   );
 }

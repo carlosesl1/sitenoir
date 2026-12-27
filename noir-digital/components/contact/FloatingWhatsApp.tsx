@@ -8,12 +8,24 @@ import { useLanguage } from "@/features/i18n/LanguageProvider";
 
 import styles from "./FloatingWhatsApp.module.css";
 
-export function FloatingWhatsApp({ hidden = false }: { readonly hidden?: boolean }) {
+interface FloatingWhatsAppProps {
+  /** The first screen has a contact action of its own, so the button stays out of the page until that one leaves. */
+  readonly contactOnFirstScreen?: boolean;
+  readonly hidden?: boolean;
+}
+
+export function FloatingWhatsApp({
+  contactOnFirstScreen = false,
+  hidden = false,
+}: FloatingWhatsAppProps) {
   const { t } = useLanguage();
-  const [contactActionVisible, setContactActionVisible] = useState(false);
+  const [contactActionVisible, setContactActionVisible] = useState(contactOnFirstScreen);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+    if (typeof IntersectionObserver === "undefined") {
+      setContactActionVisible(false);
+      return;
+    }
     const actions = document.querySelectorAll("[data-spectrum-contact-cta]");
     const visibleActions = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
@@ -44,7 +56,7 @@ export function FloatingWhatsApp({ hidden = false }: { readonly hidden?: boolean
       <span className={styles["label"]} aria-hidden="true">
         WhatsApp
       </span>
-      <Icon icon={whatsappIcon} className={styles["icon"]} aria-hidden="true" />
+      <Icon icon={whatsappIcon} className={styles["icon"]} aria-hidden="true" ssr />
     </a>
   );
 }

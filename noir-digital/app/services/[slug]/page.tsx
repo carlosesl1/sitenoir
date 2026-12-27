@@ -54,7 +54,7 @@ export default async function CasePage({ params }: CasePageProps) {
   return (
     <ScrollProvider>
       <PrincipleSceneProvider>
-        <SiteHeader sectionLinksBase="/" />
+        <SiteHeader contactOnFirstScreen sectionLinksBase="/" />
         <main id="main-content">
           <CaseStudyArticleV2
             project={project}

@@ -19,7 +19,7 @@ export default function ContactRoute() {
   return (
     <ScrollProvider>
       <PrincipleSceneProvider>
-        <SiteHeader sectionLinksBase="/" />
+        <SiteHeader contactOnFirstScreen sectionLinksBase="/" />
         <main id="main-content">
           <ContactPage />
         </main>
