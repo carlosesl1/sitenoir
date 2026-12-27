@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   EntryRevealCanvas,
+  resolveMaximumRadius,
   resolveTransitionMaskProgress,
 } from "@/components/preloader/EntryRevealCanvas";
 
@@ -125,6 +126,14 @@ describe("EntryRevealCanvas", () => {
     expect(cancelAnimationFrame).toHaveBeenCalled();
     expect(gl.deleteProgram).toHaveBeenCalledTimes(1);
     expect(gl.deleteBuffer).toHaveBeenCalledTimes(1);
+  });
+
+  it("grows until it clears the farthest corner, wherever it opens", () => {
+    expect(resolveMaximumRadius(1, [0.5, 0.5])).toBeCloseTo(Math.SQRT2);
+    expect(resolveMaximumRadius(1.6, [0.5, 0.5])).toBeCloseTo(Math.hypot(1.6, 1));
+    expect(resolveMaximumRadius(0.5, [0.5, 0.5])).toBeCloseTo(Math.hypot(1, 2));
+    expect(resolveMaximumRadius(1.6, [0.5, 0.37])).toBeCloseTo(Math.hypot(1.6, 1.26));
+    expect(resolveMaximumRadius(0.5, [0.78, 0.5])).toBeCloseTo(Math.hypot(1.56, 2));
   });
 
   it("maps reveal and cover directions to opposite mask progress", () => {

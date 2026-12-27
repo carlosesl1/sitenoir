@@ -171,8 +171,11 @@ dither is one state machine in `scene/scene-transition.ts`.
 
 - Animate transform and opacity; colour and filter only for direct feedback. Never animate layout.
 - Scroll choreography follows measured section geometry, not page percentages.
-- The entry animation pauses rather than jumps when the main thread stalls, and heavy canvas work waits until
-  the symbol has finished drawing.
+- The homepage never waits for the 3D. The title and the button are there from the first paint, with the symbol
+  drawing itself in under a second where the glass letters will stand. The scene opens from it, behind the words,
+  when it is ready, and the symbol stays in its place when there is no scene.
+- Heavy canvas work waits until the symbol has finished drawing, and no frame draws the glass before its programs
+  are built (`scene/scene-program-compile.ts`), so the page does not stop while the scene is set up.
 
 ## 8. Accessibility
 

@@ -6,6 +6,8 @@ export const CRITICAL_HERO_MODEL_SOURCES = [HERO_MODEL_SOURCE, POINTER_MODEL_SOU
 interface CriticalHeroPreloadOptions {
   readonly as: "fetch";
   readonly crossOrigin: "anonymous";
+  /** The title is read before the scene is drawn, so its font goes first. */
+  readonly fetchPriority: "low";
   readonly type: "model/gltf-binary";
 }
 
@@ -14,6 +16,7 @@ type PreloadResource = (source: string, options: CriticalHeroPreloadOptions) => 
 const CRITICAL_HERO_PRELOAD_OPTIONS: CriticalHeroPreloadOptions = {
   as: "fetch",
   crossOrigin: "anonymous",
+  fetchPriority: "low",
   type: "model/gltf-binary",
 };
 

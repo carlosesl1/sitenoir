@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Hero } from "@/components/hero/Hero";
@@ -9,8 +10,8 @@ import { heroHeadlineLines, heroLabels, heroSupportLines } from "@/data/content"
 
 afterEach(() => {
   cleanup();
-  delete document.documentElement.dataset["entryTextReady"];
   delete document.documentElement.dataset["entryReady"];
+  delete document.documentElement.dataset["routeTransition"];
 });
 
 describe("Hero", () => {
@@ -69,25 +70,36 @@ describe("Hero", () => {
     ]);
   });
 
-  it("starts the decoder only after the entry reveal is complete", async () => {
+  it("shows every word on the static page, before any script runs", () => {
+    const page = document.createElement("div");
+    page.innerHTML = renderToString(<Hero />);
+    const lines = Array.from(page.querySelectorAll<HTMLElement>("[data-hero-scramble]"));
+
+    expect(lines).toHaveLength(8);
+    for (const line of lines) expect(line).toHaveAttribute("data-scramble-state", "settled");
+    expect(page.querySelector('[data-scene-opening="waiting"]')).not.toBeNull();
+  });
+
+  it("decodes only once a change of page has uncovered the words", async () => {
+    document.documentElement.dataset["routeTransition"] = "true";
     const view = render(<Hero />);
     const hero = view.container.querySelector<HTMLElement>("#home");
+    const readStates = () =>
+      Array.from(
+        view.container.querySelectorAll<HTMLElement>("[data-hero-scramble]"),
+        (line) => line.dataset["scrambleState"],
+      );
 
     await waitFor(() => expect(hero).toHaveAttribute("data-scramble-in-view", "true"));
     expect(hero).toHaveAttribute("data-scramble-active", "false");
+    expect(new Set(readStates())).toEqual(new Set(["waiting"]));
 
     await act(async () => {
-      document.documentElement.dataset["entryTextReady"] = "true";
-      await Promise.resolve();
-    });
-    expect(hero).toHaveAttribute("data-scramble-page-ready", "false");
-    expect(hero).toHaveAttribute("data-scramble-active", "false");
-
-    await act(async () => {
-      document.documentElement.dataset["entryReady"] = "true";
+      delete document.documentElement.dataset["routeTransition"];
       await Promise.resolve();
     });
     await waitFor(() => expect(hero).toHaveAttribute("data-scramble-active", "true"));
+    expect(readStates()).not.toContain("waiting");
   });
 
   it("exposes a stable decorative anchor for the fixed 3D scene", () => {

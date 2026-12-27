@@ -57,10 +57,11 @@ describe("site canvas boot", () => {
     expect(activate).toHaveBeenCalledTimes(1);
   });
 
-  it("mounts the entry scene only after the preloader symbol finishes", async () => {
+  it("mounts the entry scene only after the symbol finishes drawing", async () => {
     const activate = vi.fn();
     const cleanup = waitForEntrySymbol({ activate, root: document.documentElement });
 
+    document.documentElement.dataset["entryReady"] = "true";
     await vi.advanceTimersByTimeAsync(ENTRY_SYMBOL_WAIT_TIMEOUT_MS - 1);
     expect(activate).not.toHaveBeenCalled();
 

@@ -4,12 +4,11 @@ import { scheduleProgressiveSceneBoot } from "@/scene/progressive-scene-boot";
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete document.documentElement.dataset["entryReady"];
+  delete document.documentElement.dataset["sceneOpen"];
 });
 
 describe("progressive scene boot", () => {
-  it("waits for the entry reveal and every headline line before scheduling idle work", async () => {
-    document.documentElement.dataset["entryReady"] = "false";
+  it("waits for the scene to open and every headline line before scheduling idle work", async () => {
     const heading = document.createElement("h1");
     const firstLine = document.createElement("span");
     const secondLine = document.createElement("span");
@@ -37,7 +36,7 @@ describe("progressive scene boot", () => {
 
     expect(requestIdleCallback).not.toHaveBeenCalled();
 
-    document.documentElement.dataset["entryReady"] = "true";
+    document.documentElement.dataset["sceneOpen"] = "true";
     firstLine.dataset["scrambleState"] = "settled";
     await Promise.resolve();
     expect(requestIdleCallback).not.toHaveBeenCalled();
@@ -56,7 +55,6 @@ describe("progressive scene boot", () => {
   });
 
   it("cancels observers before the deferred scene becomes eligible", async () => {
-    document.documentElement.dataset["entryReady"] = "false";
     const heading = document.createElement("h1");
     const line = document.createElement("span");
     line.dataset["heroScramble"] = "true";
@@ -73,7 +71,7 @@ describe("progressive scene boot", () => {
     });
     cancel();
 
-    document.documentElement.dataset["entryReady"] = "true";
+    document.documentElement.dataset["sceneOpen"] = "true";
     line.dataset["scrambleState"] = "settled";
     await Promise.resolve();
 

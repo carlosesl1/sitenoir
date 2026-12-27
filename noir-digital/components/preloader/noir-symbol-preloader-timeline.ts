@@ -1,3 +1,5 @@
+import { NOIR_SYMBOL_FRONTS } from "@/components/preloader/noir-symbol-paths";
+
 export const NOIR_SYMBOL_DURATION_MS = 2_600;
 export const NOIR_SYMBOL_MAX_FRAME_DELTA_MS = 34;
 
@@ -14,15 +16,6 @@ export function advanceNoirSymbolClock(
   const delta = Math.max(0, now - previousFrameAt);
   return elapsedMs + Math.min(delta, NOIR_SYMBOL_MAX_FRAME_DELTA_MS);
 }
-
-export const NOIR_SYMBOL_FRONTS = [
-  { name: "upper-right", contour: 0, seed: 0, end: 0.1344, x: 141.536, y: 58.991 },
-  { name: "inner-lower", contour: 0, seed: 0.1344, end: 0.2575, x: 98.819, y: 152.065 },
-  { name: "lower-right", contour: 0, seed: 0.2575, end: 0.4665, x: 163.843, y: 135.461 },
-  { name: "top", contour: 0, seed: 0.4665, end: 0.554, x: 82.061, y: 0.001 },
-  { name: "upper-left", contour: 0, seed: 0.554, end: 1, x: 17.485, y: 38.829 },
-  { name: "lower-left", contour: 1, seed: 0, end: 1, x: 22.336, y: 145.566 },
-] as const;
 
 export type NoirSymbolPhase =
   | "void"

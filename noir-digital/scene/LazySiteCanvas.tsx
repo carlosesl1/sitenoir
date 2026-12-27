@@ -20,6 +20,13 @@ function preloadSiteCanvasModule() {
 
 const DeferredSiteCanvas = lazy(preloadSiteCanvasModule);
 
+function readConnection(key: "effectiveType" | "saveData"): unknown {
+  const connection: unknown = Reflect.get(navigator, "connection");
+  return typeof connection === "object" && connection !== null
+    ? Reflect.get(connection, key)
+    : undefined;
+}
+
 function supportsWebGl(): boolean {
   try {
     const canvas = document.createElement("canvas");
@@ -32,6 +39,35 @@ function supportsWebGl(): boolean {
   }
 }
 
+/** Settles the page without a scene when there is no way or no wish to draw one. */
+function resolvePageQuality(): Exclude<SceneQuality, "off"> | null {
+  const effectsParameter = new URLSearchParams(window.location.search).get("effects");
+  const deviceMemory: unknown = Reflect.get(navigator, "deviceMemory");
+  const effectiveType = readConnection("effectiveType");
+  const saveData = readConnection("saveData");
+  const quality = resolveSceneQuality({
+    deviceMemory: typeof deviceMemory === "number" ? deviceMemory : undefined,
+    effectiveType: typeof effectiveType === "string" ? effectiveType : undefined,
+    effectsParameter,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    saveData: typeof saveData === "boolean" ? saveData : undefined,
+    supportsWebGl: supportsWebGl(),
+  });
+  const effectsEnabled = quality !== "off";
+  const explicitlyDisabled = effectsParameter === "off";
+  document.documentElement.dataset["effects"] = effectsEnabled
+    ? "on"
+    : explicitlyDisabled
+      ? "off"
+      : "failed";
+  document.documentElement.dataset["effectsQuality"] = quality;
+  window.__NOIR_DECOR_READY__ = !effectsEnabled;
+  window.__NOIR_CONTACT_READY__ = !effectsEnabled;
+  if (effectsEnabled) return quality;
+  signalSceneSettled(explicitlyDisabled ? "disabled" : "failed");
+  return null;
+}
+
 export function LazySiteCanvas({
   ambientOnly = false,
   preloadDuringEntry = false,
@@ -40,7 +76,6 @@ export function LazySiteCanvas({
   readonly preloadDuringEntry?: boolean;
 }) {
   const [quality, setQuality] = useState<SceneQuality | null>(null);
-  const [canvasEnabled, setCanvasEnabled] = useState(false);
   const [heroGlassVariant, setHeroGlassVariant] = useState<HeroGlassVariant>("canvas-ui");
 
   if (preloadDuringEntry && typeof window !== "undefined") {
@@ -48,68 +83,31 @@ export function LazySiteCanvas({
   }
 
   useEffect(() => {
+    const root = document.documentElement;
     resetSceneReadiness();
-    const search = window.location.search;
-    const effectsParameter = new URLSearchParams(search).get("effects");
-    setHeroGlassVariant(resolveHeroGlassVariant(search));
-    const connection: unknown = Reflect.get(navigator, "connection");
-    const deviceMemory: unknown = Reflect.get(navigator, "deviceMemory");
-    const effectiveType: unknown =
-      typeof connection === "object" && connection !== null
-        ? Reflect.get(connection, "effectiveType")
-        : undefined;
-    const saveData: unknown =
-      typeof connection === "object" && connection !== null
-        ? Reflect.get(connection, "saveData")
-        : undefined;
-    const resolvedQuality = resolveSceneQuality({
-      deviceMemory: typeof deviceMemory === "number" ? deviceMemory : undefined,
-      effectiveType: typeof effectiveType === "string" ? effectiveType : undefined,
-      effectsParameter,
-      hardwareConcurrency: navigator.hardwareConcurrency,
-      saveData: typeof saveData === "boolean" ? saveData : undefined,
-      supportsWebGl: supportsWebGl(),
-    });
-    const effectsEnabled = resolvedQuality !== "off";
-    const explicitlyDisabled = effectsParameter === "off";
-    document.documentElement.dataset["effects"] = effectsEnabled
-      ? "on"
-      : explicitlyDisabled
-        ? "off"
-        : "failed";
-    document.documentElement.dataset["effectsQuality"] = resolvedQuality;
-    window.__NOIR_DECOR_READY__ = !effectsEnabled;
-    window.__NOIR_CONTACT_READY__ = !effectsEnabled;
-    if (!effectsEnabled) {
-      signalSceneSettled(explicitlyDisabled ? "disabled" : "failed");
-      return () => {
-        delete document.documentElement.dataset["effects"];
-        delete document.documentElement.dataset["effectsQuality"];
-      };
-    }
-
-    setQuality(resolvedQuality);
+    setHeroGlassVariant(resolveHeroGlassVariant(window.location.search));
     let cancelBoot: () => void = () => undefined;
     if (preloadDuringEntry) {
-      cancelBoot = waitForEntrySymbol({
-        activate: () => setCanvasEnabled(true),
-        root: document.documentElement,
-      });
+      // Even asking for WebGL holds the page for a moment, so it waits for the symbol as well.
+      cancelBoot = waitForEntrySymbol({ activate: () => setQuality(resolvePageQuality()), root });
     } else {
-      cancelBoot = scheduleSiteCanvasBoot({
-        activate: () => setCanvasEnabled(true),
-        root: document.documentElement,
-        waitForEntryReveal: false,
-      });
+      const pageQuality = resolvePageQuality();
+      if (pageQuality) {
+        cancelBoot = scheduleSiteCanvasBoot({
+          activate: () => setQuality(pageQuality),
+          root,
+          waitForEntryReveal: false,
+        });
+      }
     }
     return () => {
       cancelBoot();
-      delete document.documentElement.dataset["effects"];
-      delete document.documentElement.dataset["effectsQuality"];
+      delete root.dataset["effects"];
+      delete root.dataset["effectsQuality"];
     };
   }, [preloadDuringEntry]);
 
-  return quality && canvasEnabled ? (
+  return quality ? (
     <Suspense fallback={null}>
       <DeferredSiteCanvas
         ambientOnly={ambientOnly}

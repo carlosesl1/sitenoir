@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { NOIR_SYMBOL_FRONTS } from "@/components/preloader/noir-symbol-paths";
 import {
   advanceNoirSymbolClock,
   NOIR_SYMBOL_DURATION_MS,
-  NOIR_SYMBOL_FRONTS,
   NOIR_SYMBOL_MAX_FRAME_DELTA_MS,
   resolveNoirSymbolFrame,
 } from "@/components/preloader/noir-symbol-preloader-timeline";

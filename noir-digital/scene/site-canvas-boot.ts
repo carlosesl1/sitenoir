@@ -43,9 +43,9 @@ export function scheduleSiteCanvasBoot({
   };
 }
 
-// Only a safety net: the symbol normally finishes first, and mounting the canvas while it still draws
-// makes the animation stutter on slow connections.
-export const ENTRY_SYMBOL_WAIT_TIMEOUT_MS = 6_000;
+// Only a safety net: the symbol draws itself in under a second, and mounting the canvas while it still draws
+// makes the animation stutter.
+export const ENTRY_SYMBOL_WAIT_TIMEOUT_MS = 2_000;
 
 interface EntrySymbolWaitOptions {
   readonly activate: () => void;
@@ -54,8 +54,8 @@ interface EntrySymbolWaitOptions {
 }
 
 /**
- * Defers WebGL setup until the entry symbol has finished drawing so shader
- * compilation and model upload never compete with the preloader animation.
+ * Defers WebGL setup until the symbol on the hero has finished drawing so shader
+ * compilation and model upload never compete with its animation.
  */
 export function waitForEntrySymbol({
   activate,
@@ -66,8 +66,7 @@ export function waitForEntrySymbol({
   let observer: MutationObserver | null = null;
   let timeoutId: number | null = null;
 
-  const isReady = () =>
-    root.dataset["entrySymbolComplete"] === "true" || root.dataset["entryReady"] === "true";
+  const isReady = () => root.dataset["entrySymbolComplete"] === "true";
 
   const finish = () => {
     if (done) return;
@@ -86,7 +85,7 @@ export function waitForEntrySymbol({
     if (isReady()) finish();
   });
   observer.observe(root, {
-    attributeFilter: ["data-entry-symbol-complete", "data-entry-ready"],
+    attributeFilter: ["data-entry-symbol-complete"],
     attributes: true,
   });
   timeoutId = window.setTimeout(finish, timeoutMs);

@@ -35,7 +35,7 @@ export function scheduleProgressiveSceneBoot({
       !active ||
       idleCallback !== null ||
       timeout !== null ||
-      root.dataset["entryReady"] !== "true" ||
+      root.dataset["sceneOpen"] !== "true" ||
       !isHeadlineSettled(heading)
     ) {
       return;
@@ -55,7 +55,7 @@ export function scheduleProgressiveSceneBoot({
 
   observer = new MutationObserver(schedule);
   observer.observe(root, {
-    attributeFilter: ["data-entry-ready"],
+    attributeFilter: ["data-scene-open"],
     attributes: true,
   });
   if (heading) {
