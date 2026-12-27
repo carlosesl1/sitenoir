@@ -110,7 +110,7 @@ jobs:
       PRODUCTION_URL: https://noirdigital.com.br
       # Pages and files taken off the site. The mirror never deletes, so they would stay online;
       # each release removes these on purpose. Add a path here when a page or asset is retired.
-      RETIRED_PATHS: showcase assets/v1/audio/bgm.mp3
+      RETIRED_PATHS: showcase assets/v1/audio/bgm.mp3 systems/taste-comparar.webp systems/taste-looks-prontos.webp systems/taste-boas-vindas.webp systems/clareza-visao-geral.webp systems/clareza-decisoes.webp systems/mizeo-cozinha.webp
     steps:
       - name: Download export artifact
         uses: actions/download-artifact@v4

@@ -8,8 +8,8 @@ migrated screen stops using them. The brand guide is written from this file and 
 Black, with light passing through it. The reference is the prism on *The Dark Side of the Moon*: white
 light goes in, the spectrum comes out.
 
-- **White dominates.** Colour appears as light: split at an edge, in a short moving glint, or as dots that
-  fade out. It is never the main surface.
+- **White dominates.** Colour appears as light: split at an edge, in a short moving glint, or lighting the stage
+  of one product from behind. It is never a flat surface.
 - **The spectrum is continuous.** Never show its colours flat and side by side, by letter, pixel, stripe or
   swatch: that reads as a pride flag, which is not what the brand says. All six colours appear together.
 - **Green and lime are not brand colours.** Green is only one step of the spectrum.
@@ -34,7 +34,8 @@ The spectrum, always in this order: `--color-spectral-red` `#f2383a`, `-orange` 
 Use it through `--spectrum-linear` (a continuous gradient), `--spectrum-glint` (the moving contour of the
 buttons) and `--fringe-primary` / `--fringe-secondary` (split edges on letters). Red and green may also mean
 error and success in form feedback. A single spectral colour, at full strength, may light one card's icon
-(see Service card): each card gets its own, and it stays light in the icon, never a fill.
+(see Service card): each card gets its own, and it stays light in the icon, never a fill. It may also light the
+stage of one product (see Stage): one colour to a page, always coming from behind and always dying into black.
 
 A client's colour appears only inside that client's case page, as `--case-accent`. The optical tokens
 (`--color-optical-*`, `--color-flare-tail`) belong to the 3D background and are not for interface use.
@@ -72,7 +73,8 @@ Rules that come with the roles:
   360px. Brand, titles, labels and the status bar all share it.
 - **Page gutter.** `--page-inline` and `--site-grid-inset`: 56px, 16px on phones.
 - **Spacing.** `--space-*` is the 4px scale for new work. Most existing screens still use their own values.
-- **Lines.** One-pixel hairlines separate things; cards have no shadows.
+- **Lines.** One-pixel hairlines separate things on the home, cases, blog and legal pages; cards have no shadows.
+  Stage pages have no hairlines: space, light and pictures separate things.
 
 ## 5. Components
 
@@ -108,14 +110,33 @@ The WhatsApp card lights WhatsApp's own mark, unchanged, in green (`--color-spec
 mark uses `FilamentPaths variant="solid"`, a white shape with a rim of colour and the same bloom. The halftone light that cards used before
 (`public/brand/ai-halftone.svg`) is no longer used on any card.
 
-### System card
+### Stage
 
-The systems NOIR builds (`/sistemas`, data in `data/systems.ts`) use the service card as a link: the same
-border and corner marks, a filament icon from `SystemGlyph` on the same 48-unit grid, the category, the
-system's name in `--role-title`, the summary, and a footer with the status and an `ArrowTile`. Each system has
-its own colour (`tone`): Mizeo orange, Clareza yellow, TASTE violet. On a system's own page the hero shows an
-emblem: the same frame with the icon larger and centred, in the system's colour. A product's own brand colours
-stay on its own site: here every system speaks in NOIR's black and light.
+The page of one product, and the model for the page of any offer. Used by `/sistemas` and by each system's page.
+Pieces in `components/stage/`, words and pictures in `data/systems.ts`. People look at these pages before they
+read them, so every screen has one large thing to look at and a few words that say what it is.
+
+- **Few words.** A title has up to seven words, a line up to eighteen, and a block has one of each. No
+  paragraphs, no numbered boxes, no column of labels, no table of facts.
+- **The real thing, large.** Real screens of the product, never a drawing of one, and photos of the world it
+  belongs to: food for Mizeo, the sky for Clareza, clothes for TASTE.
+- **One light.** `StageLight` is NOIR's light from the home page (`public/brand/noir-light.webp`) lit in the
+  product's colour (`tone`: Mizeo orange, Clareza yellow, TASTE violet), always behind the product and never over
+  a word: every light sits in the page's last layer, so a block that holds one must not isolate itself.
+- **One action.** The same emphasis button opens and closes the page. A second way in is a plain link.
+
+| Piece | What it is |
+|---|---|
+| Opening | Lit icon and name, title, line, button, and the product rising out of the light: `Device` wide with a phone in front, or `Lineup` with a phone among people |
+| Tour | One story in four `Moment`s: a photo, a real piece of the product over it, one word and one line. Mizeo follows a risotto, Clareza a project through the day, TASTE a photo to four occasions |
+| Scene | One feature told by one picture, words on one side and the picture on the other |
+| Closing | The title, the button, and the product's world below it, dissolving into black |
+| Doors | The list at `/sistemas`: one door for each product, in its own light, leaving by the side of the page |
+
+Photos stand in frames with two cut corners, the same cut as the button and the letters, with a thin rim of light
+(`.rim`, `.frame`). Devices keep their own round corners. `Spark`, the prismatic star of the glass, marks one
+corner of a block and no more. Screens lean back at first and stand up as the page scrolls; with reduced motion
+everything is already in place. A note at the end says what is sample data and what was made by AI.
 
 ### Letters and pointer
 

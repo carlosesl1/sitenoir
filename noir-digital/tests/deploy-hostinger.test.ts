@@ -60,7 +60,16 @@ describe("Hostinger deployment safety", () => {
   it("retires only paths the site no longer has", () => {
     const retired = /RETIRED_PATHS: (.+)/.exec(workflow)?.[1]?.trim().split(/\s+/) ?? [];
 
-    expect(retired).toEqual(["showcase", "assets/v1/audio/bgm.mp3"]);
+    expect(retired).toEqual([
+      "showcase",
+      "assets/v1/audio/bgm.mp3",
+      "systems/taste-comparar.webp",
+      "systems/taste-looks-prontos.webp",
+      "systems/taste-boas-vindas.webp",
+      "systems/clareza-visao-geral.webp",
+      "systems/clareza-decisoes.webp",
+      "systems/mizeo-cozinha.webp",
+    ]);
     for (const path of retired) {
       expect(existsSync(resolve(process.cwd(), "public", path)), path).toBe(false);
       expect(existsSync(resolve(process.cwd(), "app", path)), path).toBe(false);

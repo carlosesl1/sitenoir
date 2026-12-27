@@ -29,7 +29,7 @@ const MIGRATED_CSS = [
   "components/services/case-v2/GoogleCaseLayout.module.css",
   "components/services/case-v2/SiteCaseLayout.module.css",
   "components/services/case-v2/VideoCaseLayout.module.css",
-  "components/systems/Systems.module.css",
+  "components/stage/Stage.module.css",
   "components/trust/TrustStrip.module.css",
   "components/work/SelectedWork.module.css",
 ];
@@ -68,7 +68,7 @@ describe("brand system", () => {
       "components/contact/ContactPage.module.css",
       "components/legal/LegalDocument.module.css",
       "components/services/case-v2/CaseStudyArticleV2.module.css",
-      "components/systems/Systems.module.css",
+      "components/stage/Stage.module.css",
     ]) {
       expect(read(file)).toContain("var(--text-axis)");
     }

@@ -1,0 +1,1106 @@
+/* The stage: NOIR's pages for one product or one offer. The thing itself stands in the light, large; a short title and
+   one line say what it is. No column of labels, no numbered boxes, no paragraphs in grey. */
+.page,
+.door {
+  --tone: var(--filament-color, var(--color-noir-warm-white));
+  --tone-hot: color-mix(in oklab, var(--tone) 24%, white);
+  --tone-deep: color-mix(in oklab, var(--tone) 50%, var(--color-noir-black));
+  --tone-fade: var(--tone);
+}
+
+/* One stacking context for the whole page: every light sits in its last layer, so no light ever washes a word. */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-noir-black);
+  color: var(--text-primary);
+}
+
+/* Yellow turns green as it darkens. As light it leans to gold and fades through amber, as the sun's does. */
+.page[data-tone="yellow"],
+.door[data-tone="yellow"] {
+  --tone: #ffc02e;
+  --tone-hot: #ffe7a3;
+  --tone-deep: #b4660a;
+  --tone-fade: #e08a10;
+}
+
+/* The menu stays readable over a lit screen. */
+.page::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: 124px;
+  background: linear-gradient(rgb(3 3 3 / 94%) 56%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+/* Light: it comes from behind whoever is on the stage, so it hangs on the edge of that thing. */
+.light {
+  position: absolute;
+  top: var(--light-y, 0);
+  left: 50%;
+  z-index: -2;
+  pointer-events: none;
+  animation: light-on 1500ms var(--ease-standard) both;
+}
+
+.halo,
+.strokes {
+  position: absolute;
+}
+
+.halo {
+  width: min(1560px, 170vw);
+  aspect-ratio: 2.2;
+  background:
+    radial-gradient(36% 26% at 50% 50%, var(--tone-hot), transparent 74%),
+    radial-gradient(
+      50% 50% at 50% 50%,
+      var(--tone),
+      color-mix(in oklab, var(--tone-fade) 36%, transparent) 42%,
+      transparent 74%
+    );
+  filter: blur(34px);
+  translate: -50% -50%;
+}
+
+.strokes {
+  width: max(2060px, 156vw);
+  aspect-ratio: 1.6;
+  background:
+    radial-gradient(rgb(3 3 3 / 36%) 24%, transparent 32%) 0 0 / 4px 4px,
+    radial-gradient(
+      closest-side,
+      var(--tone-hot),
+      var(--tone) 36%,
+      var(--tone-deep) 76%,
+      color-mix(in oklab, var(--tone-deep) 40%, transparent)
+    );
+  mask:
+    url("/brand/noir-light.webp") center / 100% 100% no-repeat,
+    radial-gradient(closest-side, #000 34%, transparent 88%),
+    linear-gradient(transparent 16%, #000 50%, #000 60%, transparent 82%);
+  mask-composite: intersect;
+  translate: -60% -39%;
+  animation: light-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes light-on {
+  from {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.5;
+  }
+
+  26% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes light-drift {
+  to {
+    transform: translate(2.4%, 1.6%) scale(1.05);
+  }
+}
+
+/* Black glass */
+.device {
+  --rim: 1.5px;
+
+  position: relative;
+  isolation: isolate;
+  padding: var(--bezel);
+  border-radius: var(--corner);
+  background: linear-gradient(180deg, #17181a, #050506 34%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 70%),
+    0 -18px 70px -22px var(--tone),
+    0 60px 90px -20px rgb(0 0 0 / 90%);
+}
+
+.device[data-kind="wide"] {
+  --bezel: clamp(6px, 0.9vw, 13px);
+  --corner: clamp(14px, 2vw, 28px);
+
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 70%),
+    0 -34px 80px -42px var(--tone);
+}
+
+.device[data-kind="phone"] {
+  --bezel: clamp(5px, 0.6vw, 9px);
+  --corner: clamp(24px, 3vw, 42px);
+}
+
+.device::after {
+  position: absolute;
+  inset: 0;
+  padding: var(--rim);
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    white,
+    color-mix(in oklab, var(--tone) 60%, white) 12%,
+    color-mix(in oklab, var(--tone) 60%, transparent) 46%,
+    rgb(255 255 255 / 10%) 80%
+  );
+  content: "";
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.device img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--corner) - var(--bezel));
+}
+
+.spark {
+  position: absolute;
+  width: clamp(52px, 6vw, 92px);
+  aspect-ratio: 1;
+  overflow: visible;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: twinkle 5.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+    scale: 0.82;
+  }
+}
+
+/* Opening */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: clamp(92px, 11.4svh, 116px) var(--text-axis) 0;
+  text-align: center;
+}
+
+/* A shade between the light and the words, so the small text reads anywhere. */
+.hero::before {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: -1;
+  width: min(980px, 128vw);
+  height: 560px;
+  background: radial-gradient(closest-side, rgb(3 3 3 / 84%) 34%, transparent);
+  content: "";
+  pointer-events: none;
+  translate: -50%;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: var(--role-subtitle);
+}
+
+.mark svg {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.title {
+  margin: 0;
+  font: var(--role-display-l);
+  font-variation-settings: var(--wdth-wide);
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.title > span {
+  display: block;
+}
+
+.hero .title {
+  margin-top: 18px;
+}
+
+.line {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  color: rgb(244 244 240 / 84%);
+  font: var(--role-lead);
+  text-wrap: balance;
+}
+
+/* The light moves, so the small words over it carry a little dark of their own. */
+.line,
+.go,
+.quiet {
+  text-shadow:
+    0 0 6px rgb(3 3 3 / 78%),
+    0 0 20px rgb(3 3 3 / 92%);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 28px;
+  margin-top: 26px;
+}
+
+.actions > div {
+  width: 308px;
+}
+
+.quiet {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font: var(--role-body);
+  text-decoration-color: rgb(244 244 240 / 40%);
+  text-underline-offset: 5px;
+}
+
+/* Whoever is on the stage: a wide screen that sinks into the dark, and a phone in front of it. */
+.cast {
+  position: relative;
+  width: min(1080px, 100%);
+  margin-top: clamp(38px, 5.6svh, 56px);
+}
+
+.players {
+  position: relative;
+  transform-origin: 50% 0;
+}
+
+.players > .device[data-kind="wide"]::before {
+  position: absolute;
+  inset: 40% -1px -1px;
+  z-index: 1;
+  border-radius: 0 0 var(--corner) var(--corner);
+  background: linear-gradient(transparent, var(--color-noir-black) 88%);
+  content: "";
+}
+
+.players > .device[data-kind="phone"] {
+  position: absolute;
+  top: 9%;
+  right: -3.5%;
+  width: 25.5%;
+}
+
+.players > .spark {
+  top: 0;
+  left: 0;
+  translate: -44% -46%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .players > .device[data-kind="wide"] {
+    animation: stand-up 1100ms 120ms var(--ease-standard) both;
+  }
+
+  .players > .device[data-kind="phone"] {
+    animation: step-in 1000ms 420ms var(--ease-standard) both;
+  }
+
+  /* The screens lean back at first and stand up as the page scrolls. */
+  @supports (animation-timeline: scroll()) {
+    .players {
+      animation: lean-back linear both;
+      animation-range: 0 480px;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* A line-up instead of screens: the phone in the middle, people on both sides, each step back a little lower. */
+.lineup {
+  display: grid;
+  align-items: start;
+  gap: clamp(8px, 1vw, 16px);
+  grid-template-columns: 1fr 1fr 1.16fr 1fr 1fr;
+}
+
+.lineup > .device[data-kind="phone"] {
+  z-index: 1;
+}
+
+.figure {
+  position: relative;
+  aspect-ratio: 0.58;
+  margin-top: 34%;
+}
+
+.figure[data-row="back"] {
+  margin-top: 52%;
+}
+
+.figure p {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  font: var(--role-body);
+  text-align: center;
+}
+
+.figure .frame::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 62%, rgb(3 3 3 / 82%));
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lineup > * {
+    animation: step-in 1000ms var(--ease-standard) both;
+  }
+
+  .lineup > .figure {
+    animation-delay: 260ms;
+  }
+
+  .lineup > .figure[data-row="back"] {
+    animation-delay: 460ms;
+  }
+}
+
+@keyframes lean-back {
+  from {
+    transform: perspective(1600px) rotateX(11deg);
+  }
+
+  to {
+    transform: perspective(1600px) rotateX(0deg);
+  }
+}
+
+@keyframes stand-up {
+  from {
+    opacity: 0;
+    transform: perspective(1500px) translateY(70px) rotateX(18deg) scale(0.97);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(90px);
+  }
+}
+
+/* On a phone the small screen is the one people read, so it takes the middle and the wide one stands behind. */
+@media (max-width: 767px) {
+  .light {
+    --light-y: 44px;
+  }
+
+  .hero {
+    padding-inline: 18px;
+  }
+
+  .halo {
+    width: 150vw;
+    aspect-ratio: 1.4;
+  }
+
+  .strokes {
+    width: 250vw;
+    translate: -58% -34%;
+  }
+
+  .cast {
+    width: 100%;
+    margin-top: 56px;
+  }
+
+  .players {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: center;
+  }
+
+  .players > .device[data-kind="wide"] {
+    width: 150vw;
+    grid-area: 1 / 1;
+  }
+
+  .players > .device[data-kind="phone"] {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(62vw, 270px);
+    grid-area: 1 / 1;
+    margin-top: 34px;
+  }
+
+  .players > .spark {
+    top: 34px;
+    left: calc(50% + min(31vw, 135px));
+    translate: -62% -40%;
+  }
+}
+
+/* Titles between scenes */
+.heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+/* Moments: a photo of the real thing, a real piece of the product over it, one word and one line. The cut corners are
+   the ones of NOIR's letters and button. */
+.tour {
+  position: relative;
+  padding: clamp(96px, 13vw, 190px) var(--text-axis) 0;
+}
+
+.moments {
+  display: grid;
+  max-width: 1420px;
+  margin: clamp(36px, 4.4vw, 64px) auto 0;
+  padding: 0;
+  gap: clamp(12px, 1.3vw, 20px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  list-style: none;
+}
+
+.moment {
+  position: relative;
+  height: clamp(520px, 44vw, 700px);
+  grid-column: span 7;
+}
+
+.moment[data-size="narrow"] {
+  grid-column: span 5;
+}
+
+.moment[data-size="quarter"] {
+  height: clamp(440px, 39vw, 620px);
+  grid-column: span 3;
+}
+
+.rim {
+  --cut: clamp(22px, 2.6vw, 38px);
+
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.5px;
+  background: linear-gradient(
+    150deg,
+    white,
+    var(--tone) 9%,
+    rgb(255 255 255 / 20%) 34%,
+    rgb(255 255 255 / 10%) 68%,
+    var(--tone)
+  );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+
+.frame {
+  --cut: clamp(21.1px, 2.6vw - 0.9px, 37.1px);
+
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+  background: #060607;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+
+.moment .frame::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 32%, rgb(3 3 3 / 62%) 62%, rgb(3 3 3 / 94%) 88%);
+  content: "";
+}
+
+.moment[data-size="quarter"] .frame::after {
+  background: linear-gradient(transparent 66%, rgb(3 3 3 / 72%) 86%, rgb(3 3 3 / 92%));
+}
+
+@media (max-width: 1100px) {
+  .moment[data-size="quarter"] {
+    grid-column: span 6;
+  }
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 clamp(22px, 2.8vw, 42px) clamp(24px, 2.8vw, 40px);
+}
+
+.caption h3 {
+  margin: 0;
+  font: var(--role-display-m);
+  font-variation-settings: var(--wdth-wide);
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.caption p {
+  max-width: 36ch;
+  margin: 10px 0 0;
+  font: var(--role-lead);
+  text-wrap: balance;
+}
+
+.moment[data-size="quarter"] .caption {
+  padding: 0 clamp(16px, 1.7vw, 26px) clamp(18px, 1.8vw, 28px) clamp(20px, 2vw, 30px);
+}
+
+.moment[data-size="quarter"] h3 {
+  font: var(--role-title);
+  font-variation-settings: var(--wdth-wide);
+}
+
+.piece {
+  position: absolute;
+  filter: drop-shadow(0 26px 34px rgb(0 0 0 / 62%));
+}
+
+.piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.piece[data-place="beside"] {
+  top: 8%;
+  right: 6.5%;
+  width: 39%;
+}
+
+.piece[data-place="beside"][data-shape="wide"] {
+  width: 50%;
+}
+
+.piece[data-place="low"] {
+  right: 6%;
+  bottom: 30%;
+  width: 56%;
+}
+
+.piece[data-place="corner"] {
+  top: 4.5%;
+  left: 7%;
+  overflow: hidden;
+  width: 27%;
+  border: 2.5px solid var(--color-noir-warm-white);
+  border-radius: 10px;
+}
+
+.piece[data-place="bleed"] {
+  top: 6.5%;
+  left: 7.5%;
+  width: 122%;
+}
+
+/* Scene: one thing explained by one picture, words on one side and the picture on the other. */
+.scene {
+  position: relative;
+  display: grid;
+  max-width: 1420px;
+  align-items: center;
+  margin: 0 auto;
+  padding: clamp(110px, 14vw, 210px) var(--text-axis) 0;
+  gap: clamp(28px, 5vw, 80px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.set {
+  position: relative;
+  height: clamp(560px, 50vw, 780px);
+}
+
+.set > .rim {
+  margin-right: 17%;
+}
+
+.set > .device[data-kind="phone"] {
+  position: absolute;
+  right: 0;
+  bottom: -5%;
+  width: 42%;
+}
+
+.set > .piece {
+  right: 0;
+  bottom: -4%;
+  width: 46%;
+}
+
+.set > .spark {
+  top: 0;
+  left: 0;
+  translate: -46% -46%;
+}
+
+/* Closing: the opening again, with the product's world in place of its screens. */
+.closing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin-top: clamp(130px, 15vw, 230px);
+  padding: 0 var(--text-axis);
+  text-align: center;
+}
+
+.closing .title {
+  max-width: 15ch;
+}
+
+.world {
+  position: relative;
+  z-index: -1;
+  width: min(1500px, 100vw);
+  height: clamp(460px, 48vw, 760px);
+  margin-top: clamp(-110px, -6vw, -60px);
+}
+
+.world img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask:
+    linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent),
+    linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-composite: intersect;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+
+/* The list of systems: one door for each product, standing in its own light and leaving by the side of the page. */
+.doors {
+  display: grid;
+  max-width: 1420px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(80px, 8vw, 130px) var(--text-axis) 0;
+  gap: clamp(150px, 19vw, 300px);
+}
+
+.door {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.door[data-side="left"] {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.door[data-side="left"] .set {
+  order: -1;
+}
+
+.door .set {
+  height: auto;
+}
+
+/* The words stand over the screens, and with them the link that covers the whole door. */
+.door > :first-child {
+  z-index: 1;
+}
+
+/* The wide screen leaves by the side of the page; the phone stays on the inner side, whole. */
+@media (min-width: 1024px) {
+  .door .players {
+    width: 126%;
+  }
+
+  .door .lineup {
+    width: 108%;
+  }
+
+  .door[data-side="left"] .players {
+    margin-left: -26%;
+  }
+
+  .door[data-side="right"] .players > .device[data-kind="phone"] {
+    right: auto;
+    left: -5%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .door,
+  .door[data-side="left"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 76px;
+  }
+
+  .door[data-side="left"] .set {
+    order: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .strokes {
+    width: 1500px;
+  }
+}
+
+.door h2 {
+  margin: 18px 0 0;
+  font: var(--role-display-m);
+  font-variation-settings: var(--wdth-wide);
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.enter {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enter::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  content: "";
+}
+
+.enter:focus-visible {
+  outline: 0;
+}
+
+.door:has(a:focus-visible) {
+  outline: 2px solid rgb(255 255 255 / 85%);
+  outline-offset: 18px;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  margin: 24px 0 0;
+  gap: 10px;
+  font: var(--role-button);
+  font-variation-settings: var(--wdth-button);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.go svg {
+  width: 22px;
+  height: 12px;
+  transition: translate 320ms var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .door:hover .go svg {
+    translate: 8px;
+  }
+
+  .door:hover .mark {
+    --filament-bloom: 1;
+    --filament-tube: 4.4;
+  }
+}
+
+/* End of the page: the other products as three lit icons, and the way back. */
+.footer {
+  display: grid;
+  max-width: 1420px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 110px) var(--text-axis) 34px;
+  gap: clamp(56px, 7vw, 100px);
+}
+
+.others {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px clamp(28px, 5vw, 76px);
+}
+
+.others a {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  color: inherit;
+  gap: 12px;
+  font: var(--role-title);
+  text-decoration: none;
+}
+
+.others svg {
+  width: 46px;
+  height: 46px;
+  overflow: visible;
+}
+
+/* Room on the right for the floating WhatsApp button. */
+.base {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-right: 88px;
+  gap: 18px 40px;
+}
+
+.base nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+.base nav a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font: var(--role-nav);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.home img {
+  width: auto;
+  height: 26px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .others a:hover {
+    --filament-bloom: 1;
+    --filament-tube: 4.4;
+  }
+
+  .base nav a:hover,
+  .quiet:hover {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 5px;
+  }
+}
+
+.others a:focus-visible,
+.base a:focus-visible,
+.quiet:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 85%);
+  outline-offset: 4px;
+}
+
+.world[data-whole="true"],
+.world[data-whole="true"] img {
+  height: auto;
+}
+
+.note {
+  margin: 0;
+  color: rgb(244 244 240 / 56%);
+  font: var(--role-note);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .photo {
+      animation: settle linear both;
+      animation-timeline: view();
+    }
+
+    .piece {
+      animation: rise linear both;
+      animation-range: entry 5% entry 95%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+
+@media (max-width: 767px) {
+  .moments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lineup {
+    width: 214vw;
+    margin-left: calc(50% - 107vw);
+    gap: 14px;
+    grid-template-columns: 34vw 42vw min(52vw, 250px) 42vw 34vw;
+    justify-content: center;
+  }
+
+  .figure,
+  .figure[data-row="back"] {
+    margin-top: 34%;
+  }
+
+  /* The photo the looks start from stands next to the phone, with its label whole. */
+  .lineup > :first-child {
+    order: -1;
+  }
+
+  .lineup > :nth-child(2) {
+    order: -2;
+  }
+
+  .figure p {
+    padding-right: 6px;
+    box-sizing: border-box;
+    font: var(--role-note);
+    text-align: right;
+  }
+
+  .moment[data-size="quarter"] {
+    height: 330px;
+    grid-column: span 1;
+  }
+
+  .moments:has([data-size="quarter"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moment[data-size="quarter"] h3 {
+    font: var(--role-subtitle);
+    font-variation-settings: var(--wdth-wide);
+  }
+
+  .moment[data-size="wide"],
+  .moment[data-size="narrow"] {
+    height: 560px;
+    grid-column: auto;
+  }
+
+  .piece[data-place="beside"] {
+    right: 7%;
+    width: 56%;
+  }
+
+  .piece[data-place="beside"][data-shape="wide"] {
+    top: auto;
+    bottom: 30%;
+    width: 78%;
+  }
+
+  .piece[data-place="low"] {
+    bottom: 32%;
+    width: 66%;
+  }
+
+  .piece[data-place="bleed"] {
+    width: 168%;
+  }
+
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 72px;
+  }
+
+  .set {
+    height: 520px;
+  }
+
+  .set > .device[data-kind="phone"] {
+    width: 48%;
+  }
+
+  .world {
+    height: 440px;
+  }
+
+  .world[data-whole="true"] {
+    margin-top: 6px;
+  }
+
+  .footer {
+    padding-bottom: 104px;
+  }
+
+  .base {
+    padding-right: 0;
+  }
+
+  .doors {
+    gap: 120px;
+    padding-top: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .strokes,
+  .spark {
+    animation: none;
+  }
+}
