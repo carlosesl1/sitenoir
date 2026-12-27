@@ -52,7 +52,7 @@ describe("Hostinger deployment safety", () => {
     expect(step("Remove retired paths")).toBeLessThan(step("Roll back entry files"));
     expect(removal).toContain("continue-on-error: true");
     expect(removal).toContain("set cmd:fail-exit no;");
-    expect(removal).toContain('commands+="rm -r -f $' + '{FTP_TARGET}/$' + '{path}; "');
+    expect(removal).toContain('commands+="rm -r -f $' + "{FTP_TARGET}/$" + '{path}; "');
     expect(workflow).toContain('"$' + '{path}" == wp-*');
     expect(workflow).toContain('-e "out/$' + '{path}"');
   });
@@ -69,6 +69,7 @@ describe("Hostinger deployment safety", () => {
       "systems/clareza-visao-geral.webp",
       "systems/clareza-decisoes.webp",
       "systems/mizeo-cozinha.webp",
+      "api/weather",
     ]);
     for (const path of retired) {
       expect(existsSync(resolve(process.cwd(), "public", path)), path).toBe(false);

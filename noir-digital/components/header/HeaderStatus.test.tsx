@@ -10,20 +10,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const readClockLine = (container: HTMLElement) =>
+  container.querySelector("div[aria-hidden] > span")?.textContent;
+
 it("opens with the current time, never with the time of the export", async () => {
   vi.useFakeTimers({ now: new Date("2026-12-27T02:33:00.000Z"), toFake: ["Date"] });
   const container = document.createElement("div");
   container.innerHTML = renderToString(<HeaderStatus />);
   document.body.append(container);
-  const exportedText = container.textContent;
+  const exportedLine = readClockLine(container);
 
   vi.setSystemTime(new Date("2026-12-27T18:04:00.000Z"));
   const onRecoverableError = vi.fn();
   const root = await act(async () =>
     hydrateRoot(container, <HeaderStatus />, { onRecoverableError }),
   );
-  expect(container).toHaveTextContent("GMT-3 BR 15:04");
-  expect(exportedText).not.toMatch(/\d{2}:\d{2}/);
+  expect(readClockLine(container)).toBe("GMT-3 BR 15:04");
+  expect(exportedLine).toBe("");
   expect(onRecoverableError).not.toHaveBeenCalled();
   await act(async () => root.unmount());
   container.remove();
@@ -35,9 +38,9 @@ it("turns the minute on time while the page stays open", () => {
     toFake: ["Date", "setInterval", "clearInterval"],
   });
   const { container } = render(<HeaderStatus />);
-  expect(container).toHaveTextContent("GMT-3 BR 15:04");
+  expect(readClockLine(container)).toBe("GMT-3 BR 15:04");
   act(() => vi.advanceTimersByTime(1_000));
-  expect(container).toHaveTextContent("GMT-3 BR 15:05");
+  expect(readClockLine(container)).toBe("GMT-3 BR 15:05");
 });
 
 it("hides over a footer taller than the viewport, then returns when it leaves", () => {
