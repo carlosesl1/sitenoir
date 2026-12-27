@@ -19,6 +19,7 @@ import {
 } from "@/scene/hero-canvas-ui-edge-flare-shaders";
 import {
   HERO_CANVAS_UI_GLASS_CONFIG as glassConfig,
+  HERO_CANVAS_UI_GLASS_DEFINES,
   resolveHeroCanvasUiSamples,
   resolveHeroCanvasUiThickness,
 } from "@/scene/hero-canvas-ui-glass-config";
@@ -41,8 +42,8 @@ export function HeroCanvasUiGlassAsset({ sceneScale }: HeroCanvasUiGlassAssetPro
   const gl = useThree((state) => state.gl);
   const width = useThree((state) => state.size.width);
   const { texture } = useHeroRefraction();
-  const geometry = useMemo(() => createHeroModelGeometry(source.scene), [source.scene]);
   const environment = useSharedOpticalEnvironment(gl);
+  const geometry = useMemo(() => createHeroModelGeometry(source.scene), [source.scene]);
   const rimUniforms = useMemo(
     () => ({
       uColor: { value: new Color(rimConfig.color) },
@@ -76,7 +77,6 @@ export function HeroCanvasUiGlassAsset({ sceneScale }: HeroCanvasUiGlassAssetPro
   );
 
   useLayoutEffect(() => () => geometry.dispose(), [geometry]);
-  if (!environment) return null;
 
   return (
     <>
@@ -87,6 +87,7 @@ export function HeroCanvasUiGlassAsset({ sceneScale }: HeroCanvasUiGlassAssetPro
         renderOrder={1}
       >
         <MeshTransmissionMaterial
+          {...HERO_CANVAS_UI_GLASS_DEFINES}
           anisotropicBlur={glassConfig.anisotropicBlur}
           backside={glassConfig.backside}
           buffer={texture}

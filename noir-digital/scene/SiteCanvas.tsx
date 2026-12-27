@@ -26,6 +26,7 @@ import { resolveHeroSceneLayout, resolveViewportFamily, sceneLayouts } from "@/s
 import { compileScenePrograms } from "@/scene/scene-program-compile";
 import { resolveSceneQualityConfig, type SceneQuality } from "@/scene/scene-quality";
 import { resetSceneReadiness, signalSceneSettled } from "@/scene/scene-readiness";
+import { useSharedOpticalEnvironment } from "@/scene/use-shared-optical-environment";
 
 import styles from "./SiteCanvas.module.css";
 
@@ -58,26 +59,56 @@ function HeroSceneContent({
   const height = useThree((state) => state.size.height);
   const layout = sceneLayouts[resolveViewportFamily(width)];
   const heroLayout = resolveHeroSceneLayout(width, height);
+  const [compiled, setCompiled] = useState(false);
+  const markCompiled = useCallback(() => setCompiled(true), []);
 
   return (
     <>
-      <HeroModel
-        heroGlassVariant={heroGlassVariant}
-        layout={heroLayout}
-        reducedMotion={reducedMotion}
-        scrollProgress={scrollProgress}
-      />
-      <PointerModel
-        layout={layout.pointer}
-        reducedMotion={reducedMotion}
-        scrollProgress={scrollProgress}
-      />
-      <SceneReadyMarker onReady={onReady} />
+      {/* A frame that draws the models before their programs are ready stops the page until they are. */}
+      <group visible={compiled}>
+        <HeroModel
+          heroGlassVariant={heroGlassVariant}
+          layout={heroLayout}
+          reducedMotion={reducedMotion}
+          scrollProgress={scrollProgress}
+        />
+        <PointerModel
+          layout={layout.pointer}
+          reducedMotion={reducedMotion}
+          scrollProgress={scrollProgress}
+        />
+      </group>
+      <SceneReadyMarker compiled={compiled} onCompiled={markCompiled} onReady={onReady} />
     </>
   );
 }
 
-function SceneReadyMarker({ onReady }: { readonly onReady: () => void }) {
+/** Draws the map the glass reflects while the models are still on their way, and holds the glass until it is there. */
+function OpticalEnvironment() {
+  useSharedOpticalEnvironment(useThree((state) => state.gl));
+  return null;
+}
+
+/** Past the hero the scene is drawn straight to the screen, which takes its own version of every program. */
+function ScreenPrograms() {
+  const camera = useThree((state) => state.camera);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+
+  useEffect(() => {
+    void compileScenePrograms(gl, scene, camera, "screen").catch(() => undefined);
+  }, [camera, gl, scene]);
+
+  return null;
+}
+
+interface SceneReadyMarkerProps {
+  readonly compiled: boolean;
+  readonly onCompiled: () => void;
+  readonly onReady: () => void;
+}
+
+function SceneReadyMarker({ compiled, onCompiled, onReady }: SceneReadyMarkerProps) {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
@@ -85,23 +116,12 @@ function SceneReadyMarker({ onReady }: { readonly onReady: () => void }) {
 
   useEffect(() => {
     let active = true;
-    let cancelRenderedFrameWait: () => void = () => undefined;
 
-    void compileScenePrograms(gl, scene, camera).then(
+    void compileScenePrograms(gl, scene, camera, "buffer").then(
       (compileMode) => {
         if (!active) return;
         window.__NOIR_COMPILE_MODE__ = compileMode;
-        cancelRenderedFrameWait = waitForRenderedFrame({
-          cancelFrame: (frameId) => window.cancelAnimationFrame(frameId),
-          invalidate,
-          onRendered: () => {
-            if (!active) return;
-            onReady();
-            signalSceneSettled("ready");
-          },
-          readRenderedFrame: () => gl.info.render.frame,
-          requestFrame: (callback) => window.requestAnimationFrame(callback),
-        });
+        onCompiled();
       },
       () => {
         if (!active) return;
@@ -115,11 +135,24 @@ function SceneReadyMarker({ onReady }: { readonly onReady: () => void }) {
 
     return () => {
       active = false;
-      cancelRenderedFrameWait();
       delete window.__NOIR_COMPILE_MODE__;
       resetSceneReadiness();
     };
-  }, [camera, gl, invalidate, onReady, scene]);
+  }, [camera, gl, onCompiled, scene]);
+
+  useEffect(() => {
+    if (!compiled) return;
+    return waitForRenderedFrame({
+      cancelFrame: (frameId) => window.cancelAnimationFrame(frameId),
+      invalidate,
+      onRendered: () => {
+        onReady();
+        signalSceneSettled("ready");
+      },
+      readRenderedFrame: () => gl.info.render.frame,
+      requestFrame: (callback) => window.requestAnimationFrame(callback),
+    });
+  }, [compiled, gl, invalidate, onReady]);
 
   return null;
 }
@@ -170,6 +203,7 @@ export function SiteCanvas({
   const reducedMotion = useReducedMotion() ?? false;
   const deterministicMotion = reducedMotion || VISUAL_TEST_MODE;
   const qualityConfig = resolveSceneQualityConfig(quality);
+  const legacyGlass = !ambientOnly && heroGlassVariant !== "canvas-ui";
   const { scrollYProgress } = useMotionScroll();
   const principleScene = usePrincipleScene();
   const [heroSceneReady, setHeroSceneReady] = useState(false);
@@ -244,28 +278,32 @@ export function SiteCanvas({
                 resolutionScale={qualityConfig.refractionResolutionScale}
               >
                 <Suspense fallback={null}>
-                  <HeroSceneContent
-                    heroGlassVariant={heroGlassVariant}
-                    onReady={markHeroSceneReady}
-                    reducedMotion={deterministicMotion}
-                    scrollProgress={scrollYProgress}
-                  />
-                </Suspense>
-                {progressiveSceneEnabled ? (
+                  <OpticalEnvironment />
                   <Suspense fallback={null}>
-                    <ProgressiveSceneContent
+                    <HeroSceneContent
+                      heroGlassVariant={heroGlassVariant}
+                      onReady={markHeroSceneReady}
                       reducedMotion={deterministicMotion}
                       scrollProgress={scrollYProgress}
                     />
                   </Suspense>
-                ) : null}
-                <Suspense fallback={null}>
-                  <PrinciplePointerModel
-                    reducedMotion={deterministicMotion}
-                    sectionRef={principleScene.sectionRef}
-                    sectionRectRef={principleScene.sectionRectRef}
-                    setFullscreen={principleScene.setFullscreen}
-                  />
+                  {progressiveSceneEnabled ? (
+                    <Suspense fallback={null}>
+                      <ProgressiveSceneContent
+                        reducedMotion={deterministicMotion}
+                        scrollProgress={scrollYProgress}
+                      />
+                      <ScreenPrograms />
+                    </Suspense>
+                  ) : null}
+                  <Suspense fallback={null}>
+                    <PrinciplePointerModel
+                      reducedMotion={deterministicMotion}
+                      sectionRef={principleScene.sectionRef}
+                      sectionRectRef={principleScene.sectionRectRef}
+                      setFullscreen={principleScene.setFullscreen}
+                    />
+                  </Suspense>
                 </Suspense>
               </HeroRefractionBuffer>
             )}
@@ -273,6 +311,7 @@ export function SiteCanvas({
             <HeroFluidProvider reducedMotion={deterministicMotion}>
               <HeroLensFlare
                 active
+                legacyGlass={legacyGlass}
                 reducedMotion={deterministicMotion}
                 resolutionScale={qualityConfig.flareResolutionScale}
               />

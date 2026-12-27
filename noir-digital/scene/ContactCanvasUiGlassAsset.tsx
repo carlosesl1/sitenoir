@@ -22,6 +22,7 @@ import { useHeroOpticalFlareSources } from "@/scene/HeroOpticalFlareSources";
 import { useHeroRefraction } from "@/scene/HeroRefractionBuffer";
 import {
   HERO_CANVAS_UI_GLASS_CONFIG as glassConfig,
+  HERO_CANVAS_UI_GLASS_DEFINES,
   resolveHeroCanvasUiSamples,
   resolveHeroCanvasUiThickness,
 } from "@/scene/hero-canvas-ui-glass-config";
@@ -108,6 +109,7 @@ export function ContactCanvasUiGlassAsset({
   const gl = useThree((state) => state.gl);
   const width = useThree((state) => state.size.width);
   const { texture } = useHeroRefraction();
+  const environment = useSharedOpticalEnvironment(gl);
   const geometry = useMemo(() => {
     const scaledGeometry = createContactCanvasUiGeometry(source.scene);
     const geometryScale = resolveContactCanvasUiGeometryScale();
@@ -118,7 +120,6 @@ export function ContactCanvasUiGlassAsset({
     creasedGeometry.computeBoundingSphere();
     return creasedGeometry;
   }, [depthScale, source.scene]);
-  const environment = useSharedOpticalEnvironment(gl);
   const rimUniforms = useMemo(
     () => ({
       uColor: { value: new Color(rimConfig.color) },
@@ -133,7 +134,6 @@ export function ContactCanvasUiGlassAsset({
   );
 
   useLayoutEffect(() => () => geometry.dispose(), [geometry]);
-  if (!environment) return null;
 
   return (
     <group userData={{ contactRefractiveObject: true }}>
@@ -144,6 +144,7 @@ export function ContactCanvasUiGlassAsset({
         renderOrder={1}
       >
         <MeshTransmissionMaterial
+          {...HERO_CANVAS_UI_GLASS_DEFINES}
           anisotropicBlur={glassConfig.anisotropicBlur}
           backside={glassConfig.backside}
           buffer={texture}

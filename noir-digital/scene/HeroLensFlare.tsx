@@ -38,6 +38,8 @@ import { sceneTransitionStore } from "@/scene/scene-transition";
 
 interface HeroLensFlareProps {
   readonly active: boolean;
+  /** Only the legacy glass is lit by reading the picture back. The current one carries its own flares. */
+  readonly legacyGlass: boolean;
   readonly reducedMotion: boolean;
   readonly resolutionScale: number;
 }
@@ -89,7 +91,12 @@ function readToken(name: string): Color {
   return new Color(value);
 }
 
-export function HeroLensFlare({ active, reducedMotion, resolutionScale }: HeroLensFlareProps) {
+export function HeroLensFlare({
+  active,
+  legacyGlass,
+  reducedMotion,
+  resolutionScale,
+}: HeroLensFlareProps) {
   const fluid = useHeroFluid();
   const opticalSources = useHeroOpticalFlareSources();
   const opticalPass = useMemo(createHeroOpticalFlarePass, []);
@@ -251,7 +258,7 @@ export function HeroLensFlare({ active, reducedMotion, resolutionScale }: HeroLe
         isOpticalSourceVisible(opticalSources?.principlePointer.current ?? null));
     const opticalEnabled = flareEnabled && !!opticalSources?.wordmark.current;
     // The legacy glass preview retains its isolated extraction.
-    const legacyFlareEnabled = flareEnabled && !opticalEnabled;
+    const legacyFlareEnabled = legacyGlass && flareEnabled && !opticalEnabled;
     const renderOpticalFlares = () => {
       if (opticalEnabled && opticalSources) {
         opticalPass.render(

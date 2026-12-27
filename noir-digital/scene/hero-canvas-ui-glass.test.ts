@@ -129,6 +129,31 @@ describe("Canvas UI hero glass integration", () => {
     );
   });
 
+  it("prepares the glass before a frame needs it", () => {
+    for (const asset of [
+      "HeroCanvasUiGlassAsset",
+      "HeroCanvasUiPointerAsset",
+      "ContactCanvasUiGlassAsset",
+    ]) {
+      const source = readFileSync(join(process.cwd(), `scene/${asset}.tsx`), "utf8");
+      expect(source, asset).toMatch(
+        /<MeshTransmissionMaterial\s+\{\.\.\.HERO_CANVAS_UI_GLASS_DEFINES\}/,
+      );
+    }
+
+    const canvas = readFileSync(join(process.cwd(), "scene/SiteCanvas.tsx"), "utf8");
+    expect(canvas).toContain('compileScenePrograms(gl, scene, camera, "buffer")');
+    expect(canvas).toContain("<group visible={compiled}>");
+  });
+
+  it("reads the picture back for flares only with the legacy glass", () => {
+    const flareSource = readFileSync(join(process.cwd(), "scene/HeroLensFlare.tsx"), "utf8");
+
+    expect(flareSource).toContain(
+      "const legacyFlareEnabled = legacyGlass && flareEnabled && !opticalEnabled",
+    );
+  });
+
   it("declares the compatible Drei version as a runtime dependency", () => {
     const packageJson = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
 

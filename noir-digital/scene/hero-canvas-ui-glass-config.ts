@@ -14,6 +14,12 @@ export const HERO_CANVAS_UI_GLASS_CONFIG = {
   transmission: 1,
 } as const;
 
+/**
+ * Drei adds this define while three is already building the program, so three takes the next frame for another material
+ * and builds all of it again. Given from the start, the program prepared for the glass is the one it draws with.
+ */
+export const HERO_CANVAS_UI_GLASS_DEFINES = { "defines-USE_TRANSMISSION": "" } as const;
+
 export const HERO_CANVAS_UI_REFLECTOR_CONFIG = [
   {
     color: "#ffffff",
