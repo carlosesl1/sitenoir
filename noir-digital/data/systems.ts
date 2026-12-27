@@ -77,7 +77,7 @@ export const systems: readonly SystemProduct[] = [
       line: "O sistema que liga o cardápio, a cozinha, a compra e o estoque do seu restaurante.",
       cast: {
         wide: {
-          src: "/systems/mizeo-cozinha.webp",
+          src: "/systems/mizeo-tela-cozinha.webp",
           alt: "Tela da cozinha do Mizeo com pedidos nas colunas Novos, Em preparo e Prontos",
           width: 1800,
           height: 1203,
@@ -185,13 +185,13 @@ export const systems: readonly SystemProduct[] = [
       line: "Um painel só para o trabalho dos seus agentes no Codex, no Claude Code e no ChatGPT.",
       cast: {
         wide: {
-          src: "/systems/clareza-visao-geral.webp",
+          src: "/systems/clareza-painel.webp",
           alt: "Visão geral do Clareza no computador, com os projetos, uma decisão pendente e a atividade recente dos agentes",
           width: 1800,
           height: 1125,
         },
         phone: {
-          src: "/systems/clareza-decisoes.webp",
+          src: "/systems/clareza-para-voce.webp",
           alt: "Tela Para você do Clareza no celular, com um pedido do agente e três respostas prontas",
           width: 780,
           height: 1688,
@@ -283,7 +283,7 @@ export const systems: readonly SystemProduct[] = [
       line: "O app que veste você com peças reais e mostra onde comprar cada uma.",
       cast: {
         phone: {
-          src: "/systems/taste-boas-vindas.webp",
+          src: "/systems/taste-abertura.webp",
           alt: "Tela de boas-vindas do TASTE com a frase Uma foto. Três looks em você.",
           width: 600,
           height: 1298,
