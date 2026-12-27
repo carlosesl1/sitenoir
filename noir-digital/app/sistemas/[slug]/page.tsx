@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { SiteHeader } from "@/components/header/SiteHeader";
-import { SystemArticle } from "@/components/systems/SystemArticle";
+import { SystemPage } from "@/components/systems/SystemPage";
 import { getSystem, systems } from "@/data/systems";
 import { PrincipleSceneProvider } from "@/features/principles/PrincipleSceneProvider";
 import { ScrollProvider } from "@/features/scroll/ScrollProvider";
@@ -37,22 +37,20 @@ export async function generateMetadata({ params }: SystemPageProps): Promise<Met
   };
 }
 
-export default async function SystemPage({ params }: SystemPageProps) {
+export default async function SystemRoute({ params }: SystemPageProps) {
   const { slug } = await params;
-  const index = systems.findIndex((candidate) => candidate.slug === slug);
-  const system = systems[index];
+  const system = getSystem(slug);
   if (!system) notFound();
-
-  const others = systems
-    .map((candidate, position) => ({ index: position, system: candidate }))
-    .filter((entry) => entry.system.slug !== system.slug);
 
   return (
     <ScrollProvider>
       <PrincipleSceneProvider>
         <SiteHeader sectionLinksBase="/" />
         <main id="main-content">
-          <SystemArticle current={{ index, system }} others={others} />
+          <SystemPage
+            others={systems.filter((candidate) => candidate.slug !== system.slug)}
+            system={system}
+          />
         </main>
       </PrincipleSceneProvider>
     </ScrollProvider>

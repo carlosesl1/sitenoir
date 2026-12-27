@@ -1,67 +1,67 @@
 /**
  * The systems NOIR builds and runs, each with a page at `/sistemas/<slug>`.
  * Only what the product already does goes here: no client counts, results or prices that are not live.
+ * Words are few on purpose. A title has up to seven, a line up to eighteen, and a picture says the rest.
  */
 
 import type { SpectralTone } from "@/components/filament/FilamentPaths";
+import type { Figure } from "@/components/stage/Lineup";
+import type { MomentContent } from "@/components/stage/Moment";
+import type { Picture } from "@/components/stage/Picture";
 
 export type SystemSlug = "mizeo" | "clareza" | "taste";
 
-export interface SystemFeature {
-  readonly title: string;
-  readonly body: string;
+export interface SystemOpening {
+  /** One entry for each line of the title on a computer. */
+  readonly title: readonly string[];
+  readonly line: string;
+  /** Who stands on the stage: the wide screen with a phone in front, or a phone among four people. */
+  readonly cast:
+    | { readonly wide: Picture; readonly phone: Picture }
+    | { readonly phone: Picture; readonly figures: readonly [Figure, Figure, Figure, Figure] };
+  /** A second way in, said as a plain link beside the button. */
+  readonly link?: { readonly label: string; readonly href: string };
 }
 
-export interface SystemStep {
+export interface SystemScene {
   readonly title: string;
-  readonly body: string;
+  readonly line: string;
+  readonly photo: Picture;
+  readonly focus?: string;
+  /** What comes out of the photo: a phone with the result, or a piece of the product. */
+  readonly phone?: Picture;
+  readonly piece?: Picture;
 }
 
-export interface SystemScreen {
-  readonly src: string;
-  readonly alt: string;
-  readonly width: number;
-  readonly height: number;
-  /** Phone screens stand narrow beside the wide ones, all at one height. */
-  readonly device: "desktop" | "phone";
+export interface SystemClosing {
+  readonly title: string;
+  readonly line: string;
+  readonly action: string;
+  /** Where the main action goes; the contact page when left out. */
+  readonly href?: string;
+  /** The world the product belongs to, large and lit. */
+  readonly photo: Picture;
+  readonly focus?: string;
 }
 
 export interface SystemProduct {
   readonly slug: SystemSlug;
   /** Product names stay the same in every language. */
   readonly name: string;
-  /** The colour its icon lights up with, on the card and on its page. */
+  /** The colour of its light, on the icon and on the stage. */
   readonly tone: SpectralTone;
   readonly category: string;
-  /** Where the product stands today, in two or three words. */
-  readonly status: string;
-  /** One sentence for the card. */
-  readonly summary: string;
-  readonly headline: string;
-  readonly description: string;
   readonly seoDescription: string;
-  readonly audience: string;
-  readonly problem: string;
-  readonly features: readonly SystemFeature[];
-  readonly steps: readonly SystemStep[];
-  readonly platforms: readonly string[];
-  /** Real screens of the product, from its own app or its public demo. */
-  readonly screens: readonly SystemScreen[];
-  /** Said under the screens: what is sample data, what was made by AI. */
-  readonly screensNote: string;
-  readonly closing: {
+  readonly opening: SystemOpening;
+  readonly tour: {
     readonly title: string;
-    readonly body: string;
-    readonly action: string;
-    /** Where the main action goes; the contact page when left out. */
-    readonly href?: string;
+    readonly line: string;
+    readonly moments: readonly MomentContent[];
   };
-  /** The product's own site, when it has one in the air. */
-  readonly website?: {
-    readonly href: string;
-    readonly domain: string;
-    readonly label: string;
-  };
+  readonly scene?: SystemScene;
+  readonly closing: SystemClosing;
+  /** What is sample data and which pictures are not of the product. */
+  readonly note: string;
 }
 
 export const systems: readonly SystemProduct[] = [
@@ -70,268 +70,352 @@ export const systems: readonly SystemProduct[] = [
     name: "Mizeo",
     tone: "orange",
     category: "Operação de restaurantes",
-    status: "Piloto aberto",
-    summary:
-      "Cardápio digital, cozinha, ficha técnica, compras e estoque do restaurante num sistema só.",
-    headline: "Do pedido na mesa ao estoque, tudo num lugar só.",
-    description:
-      "O Mizeo junta cardápio digital com QR, tela da cozinha, ficha técnica com CMV, compras com fornecedores e contagem de estoque por foto. Cada parte alimenta a próxima, a partir de um cadastro só.",
     seoDescription:
       "Mizeo, sistema para restaurantes criado pela NOIR Digital: cardápio digital com QR, tela da cozinha, ficha técnica e CMV, compras e contagem de estoque por foto.",
-    audience:
-      "Restaurantes que ainda recebem pedidos no papel ou no WhatsApp, contam o estoque em folha e não sabem quanto custa cada prato. Também atende quem compra e controla o estoque de mais de uma unidade.",
-    problem:
-      "Ele nasceu numa operação em que a contagem semanal de estoque era digitada folha por folha, durante dias. A equipe continua contando no papel: o Mizeo lê a foto da folha e a digitação some.",
-    features: [
-      {
-        title: "Cardápio digital e pedidos",
-        body: "Cardápio com a marca da casa, QR por mesa, pedidos para retirada e entrega e botão de esgotado com um toque. O cliente não precisa baixar app.",
+    opening: {
+      title: ["Do pedido ao estoque,", "num só lugar"],
+      line: "O sistema que liga o cardápio, a cozinha, a compra e o estoque do seu restaurante.",
+      cast: {
+        wide: {
+          src: "/systems/mizeo-cozinha.webp",
+          alt: "Tela da cozinha do Mizeo com pedidos nas colunas Novos, Em preparo e Prontos",
+          width: 1800,
+          height: 1203,
+        },
+        phone: {
+          src: "/systems/mizeo-cardapio.webp",
+          alt: "Cardápio digital do Mizeo no celular, com os pratos da casa e o botão para ver o pedido",
+          width: 600,
+          height: 1281,
+        },
       },
-      {
-        title: "Tela da cozinha",
-        body: "Pedidos em colunas de novos, em preparo e prontos, com o tempo de cada um, aviso de atraso, comanda impressa e mensagem de pedido pronto no WhatsApp.",
-      },
-      {
-        title: "Ficha técnica e CMV",
-        body: "Ficha por porção, com o custo calculado pelo último preço pago. Quando o prato sai da cozinha, os insumos saem do estoque.",
-      },
-      {
-        title: "Compras e fornecedores",
-        body: "Um pedido ao fornecedor dividido entre as unidades, com mensagem pronta no WhatsApp e acompanhamento até o recebimento, que já entra no estoque.",
-      },
-      {
-        title: "Estoque por foto",
-        body: "A equipe fotografa a folha de contagem e o sistema lê as quantidades no próprio celular. Nada é salvo sem conferência, e o esperado aparece ao lado do contado.",
-      },
-      {
-        title: "Painel do gestor",
-        body: "Pratos mais vendidos, progresso de cada unidade e divergências de estoque, com histórico e exportação para Excel.",
-      },
-    ],
-    steps: [
-      {
-        title: "Um cadastro só",
-        body: "Na implantação, a nossa equipe monta produtos, pratos e unidades a partir da planilha que o restaurante já usa.",
-      },
-      {
-        title: "Pedido e cozinha",
-        body: "O cliente pede pelo QR ou o balcão lança o pedido. A cozinha vê na tela e marca o que ficou pronto.",
-      },
-      {
-        title: "Compra e estoque",
-        body: "Cada venda baixa os insumos, cada compra recebida entra no estoque e o preço pago vira custo.",
-      },
-      {
-        title: "Contagem conferida",
-        body: "Na contagem, a foto da folha vira números e o gestor confere só as diferenças.",
-      },
-    ],
-    platforms: ["Celular", "Tablet", "Computador", "TV da cozinha"],
-    screens: [
-      {
-        src: "/systems/mizeo-cozinha.webp",
-        alt: "Tela da cozinha do Mizeo com pedidos nas colunas Novos, Em preparo e Prontos",
-        width: 1600,
-        height: 804,
-        device: "desktop",
-      },
-      {
-        src: "/systems/mizeo-cardapio.webp",
-        alt: "Cardápio digital do Mizeo no celular, com os pratos da casa e o botão para ver o pedido",
-        width: 600,
-        height: 1281,
-        device: "phone",
-      },
-    ],
-    screensNote: "Demonstração com pedidos e pratos fictícios.",
-    closing: {
-      title: "Seu restaurante pode entrar no piloto.",
-      body: "Estamos abrindo o Mizeo para os primeiros restaurantes, com implantação feita pela nossa equipe e acompanhamento da primeira contagem.",
-      action: "Quero participar do piloto",
+      link: { label: "Abrir a demonstração", href: "https://mizeo.noirdigital.com.br/demo" },
     },
+    tour: {
+      title: "Siga um risoto",
+      line: "Um pedido só move a cozinha, o estoque e a compra.",
+      moments: [
+        {
+          title: "Pedido",
+          line: "O cliente lê o QR da mesa e pede pelo celular.",
+          photo: { src: "/systems/mizeo-foto-mesa.webp", alt: "", width: 1400, height: 933 },
+          focus: "0% 50%",
+          piece: {
+            src: "/systems/mizeo-pedido.webp",
+            alt: "Risoto de cogumelos no cardápio do Mizeo, com foto, preço e botão de adicionar",
+            width: 900,
+            height: 1372,
+          },
+          place: "beside",
+          size: "wide",
+        },
+        {
+          title: "Cozinha",
+          line: "O pedido aparece na tela na hora.",
+          photo: { src: "/systems/mizeo-foto-cozinha.webp", alt: "", width: 1400, height: 933 },
+          focus: "9% 50%",
+          piece: {
+            src: "/systems/mizeo-comanda.webp",
+            alt: "Pedido da mesa 4 na tela da cozinha, com dois risotos de cogumelos",
+            width: 900,
+            height: 727,
+          },
+          place: "low",
+          size: "narrow",
+        },
+        {
+          title: "Estoque",
+          line: "Prato pronto, os ingredientes saem do estoque.",
+          photo: { src: "/systems/mizeo-foto-ficha.webp", alt: "", width: 1120, height: 1400 },
+          focus: "50% 100%",
+          piece: {
+            src: "/systems/mizeo-ficha.webp",
+            alt: "Ficha técnica do risoto com a quantidade de cada ingrediente e o custo por porção",
+            width: 1500,
+            height: 494,
+          },
+          place: "bleed",
+          size: "narrow",
+        },
+        {
+          title: "Compra",
+          line: "O que está acabando já entra na sugestão de compra.",
+          photo: { src: "/systems/mizeo-foto-compra.webp", alt: "", width: 1280, height: 1056 },
+          focus: "0% 50%",
+          piece: {
+            src: "/systems/mizeo-compra.webp",
+            alt: "Sugestão de compra do Mizeo, com cogumelo paris abaixo do ideal",
+            width: 900,
+            height: 675,
+          },
+          place: "beside",
+          size: "wide",
+        },
+      ],
+    },
+    scene: {
+      title: "A foto da folha vira estoque",
+      line: "A equipe continua contando no papel. O Mizeo lê a foto e você confere.",
+      photo: { src: "/systems/mizeo-foto-folha.webp", alt: "", width: 1122, height: 1402 },
+      phone: {
+        src: "/systems/mizeo-contagem.webp",
+        alt: "Contagem de estoque do Mizeo no celular, com o botão para fotografar a folha",
+        width: 780,
+        height: 1688,
+      },
+    },
+    closing: {
+      title: "Seu restaurante pode entrar no piloto",
+      line: "Nossa equipe implanta e acompanha a primeira contagem.",
+      action: "Quero participar do piloto",
+      photo: { src: "/systems/mizeo-foto-prato.webp", alt: "", width: 1120, height: 1400 },
+      focus: "50% 82%",
+    },
+    note: "Telas reais do Mizeo, com pedidos fictícios. Fotos ilustrativas.",
   },
   {
     slug: "clareza",
     name: "Clareza",
     tone: "yellow",
     category: "Projetos com agentes de IA",
-    status: "Cadastro aberto",
-    summary:
-      "Um painel para ver o que seus agentes de IA fizeram, decidir o que depende de você e continuar de onde parou.",
-    headline: "Retome de onde parou.",
-    description:
-      "O Clareza reúne os projetos que você toca com agentes de IA. Cada agente registra o que fez, os pedidos de decisão chegam num lugar só e a próxima conversa já começa sabendo o que foi feito, o que foi decidido e o que falta.",
     seoDescription:
       "Clareza, gerenciador de projetos com agentes de IA criado pela NOIR Digital: veja o que cada agente fez, responda às decisões e continue de onde parou.",
-    audience:
-      "Quem toca mais de um projeto com IA ao mesmo tempo: desenvolver um produto, entregar trabalhos para clientes ou melhorar a operação da empresa.",
-    problem:
-      "Com vários agentes, a atualização fica numa conversa e a decisão pendente em outra. O Clareza não é outra IA: os agentes seguem nas ferramentas de sempre e registram o progresso num painel só.",
-    features: [
-      {
-        title: "Visão geral",
-        body: "Andamento, percentual concluído e próximo passo de cada projeto, numa tela só.",
+    opening: {
+      title: ["Retome de", "onde parou"],
+      line: "Um painel só para o trabalho dos seus agentes no Codex, no Claude Code e no ChatGPT.",
+      cast: {
+        wide: {
+          src: "/systems/clareza-visao-geral.webp",
+          alt: "Visão geral do Clareza no computador, com os projetos, uma decisão pendente e a atividade recente dos agentes",
+          width: 1800,
+          height: 1125,
+        },
+        phone: {
+          src: "/systems/clareza-decisoes.webp",
+          alt: "Tela Para você do Clareza no celular, com um pedido do agente e três respostas prontas",
+          width: 780,
+          height: 1688,
+        },
       },
-      {
-        title: "Decisões num lugar só",
-        body: "Os pedidos dos agentes chegam com o motivo e até quatro respostas prontas, respondidas com um toque.",
-      },
-      {
-        title: "Resumo para continuar",
-        body: "Feito, decidido e falta: o próximo agente retoma dali, sem você contar a história de novo.",
-      },
-      {
-        title: "Plano e entregas aprovados",
-        body: "Você aprova as tarefas que os agentes propõem e revisa cada entrega, ou pede ajuste.",
-      },
-      {
-        title: "Página para clientes",
-        body: "Um link de acompanhamento que pode ser revogado, sem mostrar agentes, pedidos ou notas internas.",
-      },
-      {
-        title: "Permissões e avisos",
-        body: "Cada conexão tem acesso por projeto e com validade. Os avisos chegam no navegador e por e-mail, com horário de silêncio.",
-      },
-    ],
-    steps: [
-      {
-        title: "Conecte seus agentes",
-        body: "Codex, Claude Code, ChatGPT e outras ferramentas compatíveis com MCP entram com login e permissão por projeto.",
-      },
-      {
-        title: "Os agentes registram",
-        body: "Enquanto trabalham, eles anotam o que fizeram, o que decidiram e o que precisa de você.",
-      },
-      {
-        title: "Você decide",
-        body: "Responda aos pedidos no painel, no celular ou na própria conversa com o agente.",
-      },
-      {
-        title: "A próxima conversa continua",
-        body: "Outro agente, ou o mesmo numa conversa nova, começa pelo resumo e segue do ponto certo.",
-      },
-    ],
-    platforms: ["Navegador", "Celular", "Codex", "Claude Code", "ChatGPT", "Agentes com MCP"],
-    screens: [
-      {
-        src: "/systems/clareza-visao-geral.webp",
-        alt: "Visão geral do Clareza no computador, com os projetos, uma decisão pendente e a atividade recente dos agentes",
-        width: 1600,
-        height: 1000,
-        device: "desktop",
-      },
-      {
-        src: "/systems/clareza-decisoes.webp",
-        alt: "Tela Para você do Clareza no celular, com um pedido do agente e três respostas prontas",
-        width: 600,
-        height: 1298,
-        device: "phone",
-      },
-    ],
-    screensNote: "Projetos de exemplo.",
+      link: { label: "Conhecer o site do Clareza", href: "https://useclareza.com/" },
+    },
+    tour: {
+      title: "Siga um projeto",
+      line: "Os agentes trabalham. Você acompanha e decide.",
+      moments: [
+        {
+          title: "Veja",
+          line: "O andamento de cada projeto, numa tela só.",
+          photo: { src: "/systems/clareza-ceu-manha.webp", alt: "", width: 1500, height: 844 },
+          focus: "92% 50%",
+          piece: {
+            src: "/systems/clareza-projetos.webp",
+            alt: "Lista de projetos do Clareza com o agente e o percentual concluído de cada um",
+            width: 900,
+            height: 977,
+          },
+          place: "beside",
+          size: "wide",
+        },
+        {
+          title: "Decida",
+          line: "O agente pergunta e você responde com um toque.",
+          photo: { src: "/systems/clareza-ceu-dia.webp", alt: "", width: 1500, height: 844 },
+          focus: "82% 50%",
+          piece: {
+            src: "/systems/clareza-pedido.webp",
+            alt: "Pedido de um agente no Clareza com três respostas prontas para o frete da loja",
+            width: 900,
+            height: 789,
+          },
+          place: "low",
+          size: "narrow",
+        },
+        {
+          title: "Aprove",
+          line: "Cada entrega passa por você, ou volta com ajuste.",
+          photo: { src: "/systems/clareza-ceu-tarde.webp", alt: "", width: 1500, height: 844 },
+          focus: "44% 50%",
+          piece: {
+            src: "/systems/clareza-entrega.webp",
+            alt: "Entrega concluída por um agente no Clareza, com os botões Aprovar e Pedir ajuste",
+            width: 900,
+            height: 630,
+          },
+          place: "low",
+          size: "narrow",
+        },
+        {
+          title: "Retome",
+          line: "A próxima conversa já sabe o que falta.",
+          photo: { src: "/systems/clareza-ceu-noite.webp", alt: "", width: 1500, height: 844 },
+          focus: "36% 50%",
+          piece: {
+            src: "/systems/clareza-retomar.webp",
+            alt: "Resumo de um projeto no Clareza, com o prazo e o que falta primeiro",
+            width: 900,
+            height: 737,
+          },
+          place: "beside",
+          size: "wide",
+        },
+      ],
+    },
     closing: {
-      title: "Comece com o plano gratuito.",
-      body: "O plano gratuito tem três projetos ativos e duas conexões de agentes, sem cartão e sem convite.",
+      title: "Comece de graça",
+      line: "Três projetos e duas conexões de agentes, sem cartão.",
       action: "Criar conta grátis",
       href: "https://app.useclareza.com/",
+      photo: { src: "/systems/clareza-ceu-dourada.webp", alt: "", width: 1800, height: 1012 },
+      focus: "50% 60%",
     },
-    website: {
-      href: "https://useclareza.com/",
-      domain: "useclareza.com",
-      label: "Conhecer o site do Clareza",
-    },
+    note: "Telas reais do Clareza, com projetos de exemplo.",
   },
   {
     slug: "taste",
     name: "TASTE",
     tone: "violet",
     category: "Moda com IA",
-    status: "Em teste",
-    summary:
-      "Uma foto de corpo inteiro vira três looks na própria pessoa, com peças reais e o link de onde comprar cada uma.",
-    headline: "Uma foto. Três looks em você.",
-    description:
-      "No TASTE, a pessoa envia uma foto de corpo inteiro e escolhe a ocasião. Em cerca de um minuto, a IA monta três looks na própria foto, com peças que existem de verdade e o link da loja de cada uma.",
     seoDescription:
       "TASTE, app de moda criado pela NOIR Digital: envie uma foto, escolha a ocasião e veja três looks montados em você, com peças reais para comprar.",
-    audience:
-      "Mulheres que gostam de descobrir looks novos e compram roupa pela internet, mas querem saber como a peça fica antes de pagar.",
-    problem:
-      "Na loja, a peça aparece sozinha ou numa modelo, e fica difícil imaginar como ela fica no próprio corpo. O TASTE mostra a combinação pronta em você e diz onde comprar cada parte.",
-    features: [
-      {
-        title: "Três looks em você",
-        body: "Dia a dia, trabalho, jantar ou o que a pessoa descrever, com o clima do dia. Os looks aparecem na própria foto em menos de um minuto.",
+    opening: {
+      title: ["Uma foto.", "Três looks em você."],
+      line: "O app que veste você com peças reais e mostra onde comprar cada uma.",
+      cast: {
+        phone: {
+          src: "/systems/taste-boas-vindas.webp",
+          alt: "Tela de boas-vindas do TASTE com a frase Uma foto. Três looks em você.",
+          width: 600,
+          height: 1298,
+        },
+        figures: [
+          {
+            src: "/systems/taste-foto.webp",
+            alt: "Mulher de regata branca e calça jeans, na foto de partida",
+            width: 840,
+            height: 1260,
+            label: "Sua foto",
+          },
+          {
+            src: "/systems/taste-look-1.webp",
+            alt: "A mesma mulher com um vestido longo de cetim vinho",
+            width: 840,
+            height: 1260,
+          },
+          {
+            src: "/systems/taste-look-2.webp",
+            alt: "A mesma mulher com blusa e calça de cetim claro",
+            width: 840,
+            height: 1260,
+          },
+          {
+            src: "/systems/taste-look-3.webp",
+            alt: "A mesma mulher com um conjunto de alfaiataria preto",
+            width: 840,
+            height: 1260,
+          },
+        ],
       },
-      {
-        title: "Peça por peça, com link",
-        body: "Cada peça do look leva ao anúncio da loja, para comprar só o que fizer sentido.",
+    },
+    tour: {
+      title: "Para onde você vai?",
+      line: "Escolha a ocasião. O look aparece em você em cerca de um minuto.",
+      moments: [
+        {
+          title: "Trabalho",
+          photo: {
+            src: "/systems/taste-trabalho.webp",
+            alt: "Look de trabalho com blazer e calça claros",
+            width: 840,
+            height: 1260,
+          },
+          piece: {
+            src: "/systems/taste-trabalho-antes.webp",
+            alt: "Foto enviada, de camiseta e jeans",
+            width: 300,
+            height: 450,
+          },
+          place: "corner",
+          size: "quarter",
+        },
+        {
+          title: "Jantar",
+          photo: {
+            src: "/systems/taste-jantar.webp",
+            alt: "Look de jantar com vestido de cetim verde",
+            width: 840,
+            height: 1260,
+          },
+          piece: {
+            src: "/systems/taste-jantar-antes.webp",
+            alt: "Foto enviada, de regata e jeans",
+            width: 300,
+            height: 450,
+          },
+          place: "corner",
+          size: "quarter",
+        },
+        {
+          title: "Festa",
+          photo: {
+            src: "/systems/taste-festa.webp",
+            alt: "Look de festa com vestido curto de paetê",
+            width: 840,
+            height: 1260,
+          },
+          piece: {
+            src: "/systems/taste-festa-antes.webp",
+            alt: "Foto enviada, de camiseta preta e jeans",
+            width: 300,
+            height: 450,
+          },
+          place: "corner",
+          size: "quarter",
+        },
+        {
+          title: "Dia a dia",
+          photo: {
+            src: "/systems/taste-dia-a-dia.webp",
+            alt: "Look do dia a dia com blusa rosa e bermuda",
+            width: 840,
+            height: 1260,
+          },
+          piece: {
+            src: "/systems/taste-dia-a-dia-antes.webp",
+            alt: "Foto enviada, de camiseta cinza e jeans",
+            width: 300,
+            height: 450,
+          },
+          place: "corner",
+          size: "quarter",
+        },
+      ],
+    },
+    scene: {
+      title: "Gostou? Compre a peça",
+      line: "No app, cada peça é de uma loja de verdade e abre o anúncio dela.",
+      photo: {
+        src: "/systems/taste-look-2.webp",
+        alt: "",
+        width: 840,
+        height: 1260,
       },
-      {
-        title: "Comparar e trocar",
-        body: "Look em tela cheia, troca com um gesto e comparação lado a lado com a foto original.",
+      focus: "50% 24%",
+      piece: {
+        src: "/systems/taste-pecas.webp",
+        alt: "As quatro peças do look: blusa, calça, bolsa e sandália",
+        width: 900,
+        height: 1080,
       },
-      {
-        title: "A peça em outra cor",
-        body: "A mesma peça em outra cor, vista no próprio corpo, antes de decidir.",
-      },
-      {
-        title: "Armário",
-        body: "A pessoa fotografa as roupas que já tem e o app reconhece cada peça para montar looks com elas.",
-      },
-      {
-        title: "Favoritos e opinião",
-        body: "Salvar os looks preferidos, pedir novas combinações e compartilhar a imagem, sempre com o aviso de que foi criada por IA.",
-      },
-    ],
-    steps: [
-      {
-        title: "Uma foto",
-        body: "A pessoa envia uma foto de corpo inteiro, ou experimenta o app com uma pessoa de exemplo.",
-      },
-      {
-        title: "A ocasião",
-        body: "Escolhe para onde vai e como está o tempo.",
-      },
-      {
-        title: "Três looks",
-        body: "A IA monta três combinações com peças reais do catálogo, na própria foto.",
-      },
-      {
-        title: "A compra",
-        body: "Cada peça abre a loja. A foto enviada é apagada em sete dias.",
-      },
-    ],
-    platforms: ["Celular", "Computador", "Android em teste"],
-    screens: [
-      {
-        src: "/systems/taste-boas-vindas.webp",
-        alt: "Tela de boas-vindas do TASTE com a frase Uma foto. Três looks em você.",
-        width: 600,
-        height: 1298,
-        device: "phone",
-      },
-      {
-        src: "/systems/taste-looks-prontos.webp",
-        alt: "Tela do TASTE com os três looks prontos para a ocasião Trabalho",
-        width: 600,
-        height: 1298,
-        device: "phone",
-      },
-      {
-        src: "/systems/taste-comparar.webp",
-        alt: "Tela do TASTE comparando os três looks lado a lado",
-        width: 600,
-        height: 1298,
-        device: "phone",
-      },
-    ],
-    screensNote: "Telas do app em teste. Pessoas e looks criados por IA.",
+    },
     closing: {
       title: "Quer experimentar o TASTE?",
-      body: "O TASTE está em teste com um grupo pequeno de pessoas. Fale com a gente para entrar na próxima rodada.",
+      line: "O app está em teste com um grupo pequeno. Fale com a gente para entrar.",
       action: "Pedir acesso ao teste",
+      photo: { src: "/systems/taste-cetim.webp", alt: "", width: 1500, height: 1091 },
+      focus: "50% 0%",
     },
+    note: "App em teste. Pessoas, looks e peças desta página foram criados por IA.",
   },
 ];
 

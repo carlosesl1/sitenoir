@@ -1,28 +1,34 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SystemArticle } from "@/components/systems/SystemArticle";
+import { SystemPage } from "@/components/systems/SystemPage";
 import { SystemsIndex } from "@/components/systems/SystemsIndex";
-import { systems } from "@/data/systems";
+import { getSystem, type SystemSlug, systems } from "@/data/systems";
 
 afterEach(cleanup);
 
-const indexed = systems.map((system, index) => ({ index, system }));
+function renderPage(slug: SystemSlug) {
+  const system = getSystem(slug);
+  if (!system) throw new Error(`${slug} is missing`);
+  render(<SystemPage others={systems.filter((other) => other.slug !== slug)} system={system} />);
+  return system;
+}
 
 describe("systems index", () => {
-  it("links every system to its page and closes with one main action", () => {
+  it("opens one door for each system and closes with one main action", () => {
     render(<SystemsIndex systems={systems} />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Sistemas" })).toBeInTheDocument();
-    const list = screen.getByRole("list");
-    const links = within(list).getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/sistemas/mizeo",
-      "/sistemas/clareza",
-      "/sistemas/taste",
-    ]);
-    for (const name of ["Mizeo", "Clareza", "TASTE"]) {
-      expect(screen.getByRole("heading", { level: 3, name })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Sistemas feitos na NOIR" }),
+    ).toBeInTheDocument();
+    const doors = [
+      ["Do pedido ao estoque, num só lugar", "/sistemas/mizeo"],
+      ["Retome de onde parou", "/sistemas/clareza"],
+      ["Uma foto. Três looks em você.", "/sistemas/taste"],
+    ] as const;
+    for (const [name, href] of doors) {
+      const heading = screen.getByRole("heading", { level: 2, name });
+      expect(within(heading).getByRole("link")).toHaveAttribute("href", href);
     }
     expect(screen.getByRole("link", { name: "Conversar sobre um sistema" })).toHaveAttribute(
       "href",
@@ -32,48 +38,60 @@ describe("systems index", () => {
 });
 
 describe("system page", () => {
-  it("tells what the system is, what it does and where to go next", () => {
-    const [mizeo, ...others] = indexed;
-    if (!mizeo) throw new Error("Mizeo is missing");
-    render(<SystemArticle current={mizeo} others={others} />);
+  it("opens and closes with the same action and tells one story in four moments", () => {
+    renderPage("mizeo");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Mizeo" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Sistemas" })[0]).toHaveAttribute(
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Do pedido ao estoque, num só lugar" }),
+    ).toBeInTheDocument();
+    const actions = screen.getAllByRole("link", { name: "Quero participar do piloto" });
+    expect(actions.map((action) => action.getAttribute("href"))).toEqual(["/contato", "/contato"]);
+    expect(screen.getByRole("link", { name: "Abrir a demonstração" })).toHaveAttribute(
       "href",
-      "/sistemas",
+      "https://mizeo.noirdigital.com.br/demo",
     );
-    for (const heading of ["Visão geral", "O que faz", "Como funciona", "Onde funciona"]) {
-      expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
-    }
-    expect(screen.getByRole("heading", { level: 3, name: "Estoque por foto" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Quero participar do piloto" })).toHaveAttribute(
-      "href",
-      "/contato",
-    );
+
+    const moments = within(screen.getByRole("list")).getAllByRole("heading", { level: 3 });
+    expect(moments.map((moment) => moment.textContent)).toEqual([
+      "Pedido",
+      "Cozinha",
+      "Estoque",
+      "Compra",
+    ]);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "A foto da folha vira estoque" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leads to the other systems and not to itself", () => {
+    renderPage("mizeo");
+
+    const others = screen.getByRole("navigation", { name: "Outros sistemas" });
+    expect(
+      within(others)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/sistemas/clareza", "/sistemas/taste"]);
     expect(document.querySelector('a[href="/sistemas/mizeo"]')).toBeNull();
-    expect(screen.getByRole("heading", { level: 3, name: "Clareza" }).closest("a")).toHaveAttribute(
-      "href",
-      "/sistemas/clareza",
-    );
   });
 
   it("sends Clareza's main action to sign-up and links its own site", () => {
-    const clareza = indexed.find(({ system }) => system.slug === "clareza");
-    if (!clareza) throw new Error("Clareza is missing");
-    render(<SystemArticle current={clareza} others={[]} />);
+    renderPage("clareza");
 
-    expect(screen.getByRole("link", { name: "Criar conta grátis" })).toHaveAttribute(
-      "href",
-      "https://app.useclareza.com/",
-    );
+    for (const action of screen.getAllByRole("link", { name: "Criar conta grátis" })) {
+      expect(action).toHaveAttribute("href", "https://app.useclareza.com/");
+    }
     expect(screen.getByRole("link", { name: "Conhecer o site do Clareza" })).toHaveAttribute(
       "href",
       "https://useclareza.com/",
     );
-    expect(screen.getByRole("link", { name: "useclareza.com" })).toHaveAttribute(
-      "href",
-      "https://useclareza.com/",
-    );
-    expect(screen.queryByRole("heading", { name: "Outros sistemas" })).toBeNull();
+  });
+
+  it("shows TASTE from the photo to the outfits and says they were made by AI", () => {
+    renderPage("taste");
+
+    expect(screen.getByText("Sua foto")).toBeInTheDocument();
+    expect(screen.getAllByAltText(/^A mesma mulher com/)).toHaveLength(3);
+    expect(screen.getByText(/criados por IA/)).toBeInTheDocument();
   });
 });
