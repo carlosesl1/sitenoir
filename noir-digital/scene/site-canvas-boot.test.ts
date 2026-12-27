@@ -10,13 +10,11 @@ import {
 describe("site canvas boot", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    delete document.documentElement.dataset["entryTextReady"];
     delete document.documentElement.dataset["entryReady"];
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    delete document.documentElement.dataset["entryTextReady"];
     delete document.documentElement.dataset["entryReady"];
   });
 
@@ -29,10 +27,6 @@ describe("site canvas boot", () => {
     });
 
     vi.advanceTimersByTime(SITE_CANVAS_BOOT_DELAY_MS * 2);
-    expect(activate).not.toHaveBeenCalled();
-
-    document.documentElement.dataset["entryTextReady"] = "true";
-    await vi.advanceTimersByTimeAsync(SITE_CANVAS_BOOT_DELAY_MS * 2);
     expect(activate).not.toHaveBeenCalled();
 
     document.documentElement.dataset["entryReady"] = "true";

@@ -155,7 +155,7 @@ test("uses only TikTok Sans and Departure Mono across the runtime typography sys
     "styles/fonts.css",
     "styles/tokens.css",
     "app/layout.tsx",
-    "components/preloader/EntryPreloader.tsx",
+    "components/hero/SceneOpening.tsx",
   ];
   const sources = await Promise.all(
     sourcePaths.map((sourcePath) => readFile(path.join(process.cwd(), sourcePath), "utf8")),
