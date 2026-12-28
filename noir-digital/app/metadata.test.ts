@@ -30,8 +30,10 @@ describe("production metadata", { timeout: 20_000 }, () => {
     const publicMetadata = { metadata, viewport };
 
     // Then
-    expect(publicMetadata.metadata.title).toBe("NOIR DIGITAL");
-    expect(publicMetadata.metadata.description).toBe("Digital Product Designer & Builder © 2026");
+    expect(publicMetadata.metadata.title).toBe(
+      "NOIR DIGITAL | Sites, design e tecnologia para empresas crescerem",
+    );
+    expect(publicMetadata.metadata.description).toContain("posicionamento, design e tecnologia");
     expect(publicMetadata.metadata.icons).toEqual({
       icon: [{ url: "/stickers/noir-face.png", type: "image/png" }],
       apple: [{ url: "/stickers/noir-face.png", type: "image/png" }],
@@ -122,47 +124,47 @@ describe("search engine discovery", () => {
         priority: 1,
       },
       {
-        url: "https://noir.example/studio/services",
+        url: "https://noir.example/studio/services/",
         changeFrequency: "monthly",
         priority: 0.8,
       },
       {
-        url: "https://noir.example/studio/contato",
+        url: "https://noir.example/studio/contato/",
         changeFrequency: "yearly",
         priority: 0.6,
       },
       {
-        url: "https://noir.example/studio/privacidade",
+        url: "https://noir.example/studio/privacidade/",
         changeFrequency: "yearly",
         priority: 0.3,
       },
       {
-        url: "https://noir.example/studio/termos",
+        url: "https://noir.example/studio/termos/",
         changeFrequency: "yearly",
         priority: 0.3,
       },
       ...caseStudies.map(({ slug }) => ({
-        url: `https://noir.example/studio/services/${slug}`,
+        url: `https://noir.example/studio/services/${slug}/`,
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),
       {
-        url: "https://noir.example/studio/sistemas",
+        url: "https://noir.example/studio/sistemas/",
         changeFrequency: "monthly",
         priority: 0.8,
       },
       ...systems.map(({ slug }) => ({
-        url: `https://noir.example/studio/sistemas/${slug}`,
+        url: `https://noir.example/studio/sistemas/${slug}/`,
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),
       {
-        url: "https://noir.example/studio/blog",
+        url: "https://noir.example/studio/blog/",
         changeFrequency: "weekly",
         priority: 0.7,
       },
       ...getAllBlogPosts().map(({ date, slug }) => ({
-        url: `https://noir.example/studio/blog/${slug}`,
+        url: `https://noir.example/studio/blog/${slug}/`,
         lastModified: date,
         changeFrequency: "monthly" as const,
         priority: 0.6,
