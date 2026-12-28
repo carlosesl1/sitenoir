@@ -26,13 +26,6 @@ type VisualFixtures = {
 export const test = base.extend<VisualFixtures>({
   visualPage: async ({ page }, use) => {
     await page.clock.install({ time: FIXED_TIME });
-    await page.route("**/api/weather", (route) =>
-      route.fulfill({
-        contentType: "application/json",
-        json: { location: "BR", temperature: 24 },
-        status: 200,
-      }),
-    );
     await page.addInitScript((seed) => {
       let state = seed >>> 0;
       Math.random = () => {
