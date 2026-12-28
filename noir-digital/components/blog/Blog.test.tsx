@@ -55,6 +55,21 @@ describe("blog index", () => {
     expect(links[1]).not.toHaveAttribute("data-featured");
   });
 
+  it("gives phones the lighter covers and loads the first one before the rest", () => {
+    const { container } = render(<BlogIndex posts={posts} />);
+
+    const copies = [...container.querySelectorAll('source[media="(max-width: 480px)"]')];
+    expect(copies.map((copy) => copy.getAttribute("srcset"))).toEqual([
+      "/blog/sites-a-800.webp",
+      "/blog/google-a-800.webp",
+      "/blog/sites-b-800.webp",
+    ]);
+    const [first, ...rest] = screen.getAllByRole("img", { name: /^Capa de/ });
+    expect(first).toHaveAttribute("src", "/blog/sites-a.webp");
+    expect(first).toHaveAttribute("fetchpriority", "high");
+    expect(rest.map((cover) => cover.getAttribute("loading"))).toEqual(["lazy", "lazy"]);
+  });
+
   it("filters the list by category and back", () => {
     render(<BlogIndex posts={posts} />);
 

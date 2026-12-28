@@ -19,6 +19,7 @@ category: Sites
 
 - `date` ordena a lista (mais recente primeiro) e segue o formato `ano-mês-dia`.
 - `image` é a imagem de destaque: aparece no cartão da lista e no topo do artigo. Salve o arquivo em `public/blog/`, de preferência em WebP, 1600 × 900 px (16:9). Outras proporções são cortadas para 16:9.
+- Toda capa tem uma cópia mais leve para celular ao lado dela, `meu-post-800.webp`. O `scripts/blog-cover.mjs` grava as duas; para uma capa feita de outro jeito, `node scripts/blog-cover.mjs meu-post` faz só a cópia. Sem ela, os testes falham e o post não é publicado.
 - `imageAlt` descreve a imagem para quem usa leitor de tela.
 - `category` cria o filtro na lista. Reaproveite as categorias que já existem antes de criar outra.
 

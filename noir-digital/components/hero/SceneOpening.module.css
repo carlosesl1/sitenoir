@@ -1,0 +1,138 @@
+/* Between the 3D canvas (1) and the words (3): the scene opens behind the title, never over it. */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-primary);
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+[data-scene-opening="opening"] .surface {
+  visibility: hidden;
+}
+
+/* The symbol stands where the glass letters will be. */
+.symbol {
+  position: absolute;
+  top: 50vh;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  width: min(118px, 22svh);
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 250ms cubic-bezier(0.25, 1, 0.5, 1);
+  translate: -50% -50%;
+}
+
+[data-scene-opening="opening"] .symbol {
+  opacity: 0;
+}
+
+/* Both follow the canvas, which keeps the height of the screen without the phone's address bar. */
+@supports (height: 100lvh) {
+  .cover {
+    bottom: auto;
+    height: 100lvh;
+  }
+
+  .symbol {
+    top: 50lvh;
+  }
+}
+
+.glow,
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  grid-area: 1 / 1;
+  overflow: visible;
+}
+
+/* The light around the finished symbol breathes on its own layer, so it stays smooth while the scene is set up. */
+.glow {
+  fill: currentColor;
+  filter: blur(6px);
+  opacity: 0;
+  animation:
+    light-up 420ms 640ms ease-out forwards,
+    breathe 1.4s 1060ms ease-in-out infinite alternate;
+}
+
+.ghost,
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ghost {
+  stroke-width: 0.4;
+  opacity: 0.1;
+}
+
+.line {
+  stroke-dasharray: 0 1px;
+  stroke-dashoffset: calc(-1px * var(--from));
+  stroke-width: 0.9;
+  animation: draw 640ms cubic-bezier(0.7, 0.02, 0.16, 1) forwards;
+}
+
+.fill {
+  fill: currentColor;
+  opacity: 0;
+  animation: fill-in 340ms 520ms ease-in-out forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dasharray: calc(1px * var(--run)) 1px;
+  }
+}
+
+@keyframes fill-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes light-up {
+  to {
+    opacity: 0.28;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.28;
+  }
+
+  to {
+    opacity: 0.42;
+  }
+}
+
+@media (min-width: 768px) {
+  .symbol {
+    top: 39svh;
+  }
+}
+
+@media (min-width: 1280px) {
+  .symbol {
+    top: 37svh;
+  }
+}

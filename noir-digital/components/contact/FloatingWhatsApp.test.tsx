@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageButton } from "@/components/controls/LanguageButton";
 import { contactWhatsAppHref } from "@/data/content";
@@ -44,6 +45,14 @@ describe("FloatingWhatsApp", () => {
     );
   });
 
+  it("comes with its icon on the static page, not as an empty square", () => {
+    expect(renderToString(<FloatingWhatsApp />)).toMatch(/<svg[^>]*>.*<path/);
+  });
+
+  it("is not on the static page when the first screen has its own contact action", () => {
+    expect(renderToString(<FloatingWhatsApp contactOnFirstScreen />)).toBe("");
+  });
+
   it("removes the link from the focus order while hidden", () => {
     const { rerender } = render(<FloatingWhatsApp hidden />);
     expect(screen.queryByRole("link", { hidden: true })).not.toBeInTheDocument();
@@ -74,7 +83,7 @@ it("yields to visible contact actions and returns after the last action leaves",
       <button type="button" data-spectrum-contact-cta>
         Send message
       </button>
-      <FloatingWhatsApp />
+      <FloatingWhatsApp contactOnFirstScreen />
     </>,
   );
   const actions = view.container.querySelectorAll("[data-spectrum-contact-cta]");
@@ -92,6 +101,8 @@ it("yields to visible contact actions and returns after the last action leaves",
       ),
     );
   };
+  expect(view.container.querySelector("[data-floating-whatsapp]")).toBeNull();
+  update(0, false);
   expect(view.container.querySelector("[data-floating-whatsapp]")).toBeInTheDocument();
   update(0, true);
   expect(view.container.querySelector("[data-floating-whatsapp]")).toBeNull();

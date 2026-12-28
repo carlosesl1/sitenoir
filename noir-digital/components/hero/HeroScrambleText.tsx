@@ -37,6 +37,8 @@ function subscribeToScrambleClock(listener: TickListener) {
 
 interface HeroScrambleTextProps {
   readonly active: boolean;
+  /** Hidden under something that is about to open, so it decodes then. Text already on screen never does. */
+  readonly covered: boolean;
   readonly letterDelayMs: number;
   readonly reducedMotion: boolean;
   readonly startDelayMs: number;
@@ -56,23 +58,26 @@ function createGlyphEntries(text: string) {
 
 export function HeroScrambleText({
   active,
+  covered,
   letterDelayMs,
   reducedMotion,
   startDelayMs,
   text,
 }: HeroScrambleTextProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
-  const [scrambleState, setScrambleState] = useState<ScrambleState>("waiting");
+  const [scrambleState, setScrambleState] = useState<ScrambleState>(
+    covered ? "waiting" : "settled",
+  );
   const glyphEntries = useMemo(() => createGlyphEntries(text), [text]);
   const glyphs = useMemo(() => glyphEntries.map(({ glyph }) => glyph), [glyphEntries]);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || !covered) {
       setScrambleState("settled");
       return;
     }
     setScrambleState(active ? "running" : "waiting");
-  }, [active, reducedMotion]);
+  }, [active, covered, reducedMotion]);
 
   useEffect(() => {
     if (scrambleState !== "running") return;

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { Mesh, MeshBasicMaterial } from "three";
+import { Mesh, MeshBasicMaterial, PMREMGenerator, type WebGLRenderer } from "three";
 import type { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { describe, expect, it } from "vitest";
 
@@ -37,5 +37,20 @@ describe("Canvas UI optical environment", () => {
     ]);
 
     room.dispose();
+  });
+
+  it("still finds the two programs three blurs the map with", async () => {
+    const { readBlurMeshes } = await import(environmentModulePath);
+    const meshes = readBlurMeshes(new PMREMGenerator({} as WebGLRenderer)) as Mesh[];
+
+    // Empty after an update of three: the page would stop for half a second again while the scene is set up.
+    expect(meshes.map(({ material }) => (material as MeshBasicMaterial).name)).toEqual([
+      "SphericalGaussianBlur",
+      "PMREMGGXConvolution",
+    ]);
+    for (const { geometry } of meshes) {
+      expect(geometry.getAttribute("position")).toBeDefined();
+      expect(geometry.getAttribute("normal")).toBeUndefined();
+    }
   });
 });

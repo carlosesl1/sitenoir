@@ -30,8 +30,8 @@ test("locks the desktop hero anchors", async ({ page }) => {
   expect(sceneAnchorBox).not.toBeNull();
   expect(gridTemplateAreas).not.toBe("none");
   const viewportHeight = 720;
-  const expectedHeadlineTop = viewportHeight * 0.185 + 20;
-  const expectedDisciplineTop = viewportHeight * 0.14;
+  const expectedHeadlineTop = viewportHeight * 0.555 + 24;
+  const expectedDisciplineTop = viewportHeight * 0.155;
   const expectedSceneTop = viewportHeight * 0.2;
   expect(headlineBox?.y).toBeGreaterThanOrEqual(expectedHeadlineTop - 3);
   expect(headlineBox?.y).toBeLessThanOrEqual(expectedHeadlineTop + 3);

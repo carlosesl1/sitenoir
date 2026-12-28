@@ -5,15 +5,25 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import { SpectrumContactCta } from "@/components/contact/SpectrumContactCta";
 import { HeroScrambleText } from "@/components/hero/HeroScrambleText";
+import { SceneOpening } from "@/components/hero/SceneOpening";
 import { heroHeadlineLines, heroLabels, heroSupportLines } from "@/data/content";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 
 import styles from "./Hero.module.css";
 
+/** Coming from another page, the change of page covers the screen. On a first visit nothing does. */
+function startsCovered(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.documentElement.dataset["routeTransition"] === "true"
+  );
+}
+
 export function Hero() {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion() ?? false;
+  const [covered] = useState(startsCovered);
   const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [pageRevealComplete, setPageRevealComplete] = useState(false);
 
@@ -73,6 +83,7 @@ export function Hero() {
             <li key={label}>
               <HeroScrambleText
                 active={scrambleActive}
+                covered={covered}
                 letterDelayMs={10}
                 reducedMotion={reducedMotion}
                 startDelayMs={0}
@@ -86,6 +97,7 @@ export function Hero() {
           {heroSupportLines.map((line) => (
             <HeroScrambleText
               active={scrambleActive}
+              covered={covered}
               key={line}
               letterDelayMs={10}
               reducedMotion={reducedMotion}
@@ -100,6 +112,7 @@ export function Hero() {
             <Fragment key={line}>
               <HeroScrambleText
                 active={scrambleActive}
+                covered={covered}
                 letterDelayMs={50}
                 reducedMotion={reducedMotion}
                 startDelayMs={index * 120}
@@ -118,6 +131,7 @@ export function Hero() {
       </div>
 
       <div className={styles["sceneAnchor"]} data-scene-anchor="hero" aria-hidden="true" />
+      <SceneOpening />
     </section>
   );
 }

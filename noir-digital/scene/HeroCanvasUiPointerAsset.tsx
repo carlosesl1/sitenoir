@@ -12,6 +12,7 @@ import { useHeroOpticalFlareSources } from "@/scene/HeroOpticalFlareSources";
 import { useHeroRefraction } from "@/scene/HeroRefractionBuffer";
 import {
   HERO_CANVAS_UI_GLASS_CONFIG as glassConfig,
+  HERO_CANVAS_UI_GLASS_DEFINES,
   resolveHeroCanvasUiSamples,
   resolveHeroCanvasUiThickness,
 } from "@/scene/hero-canvas-ui-glass-config";
@@ -70,8 +71,6 @@ export function HeroCanvasUiPointerMesh({
     [],
   );
 
-  if (!environment) return null;
-
   return (
     <>
       <mesh
@@ -81,6 +80,7 @@ export function HeroCanvasUiPointerMesh({
         renderOrder={renderOrder}
       >
         <MeshTransmissionMaterial
+          {...HERO_CANVAS_UI_GLASS_DEFINES}
           anisotropicBlur={glassConfig.anisotropicBlur}
           backside={glassConfig.backside}
           buffer={texture}

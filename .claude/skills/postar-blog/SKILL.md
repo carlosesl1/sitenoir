@@ -53,16 +53,17 @@ node scripts/blog-cover.mjs meu-post "an isometric street of small shops with a 
 
 - A cena é escrita em inglês, descreve objetos concretos e diz qual elemento recebe o destaque.
 - Não peça texto, números, logotipos nem pessoas reconhecíveis. Pessoas, se houver, são figuras simples em linha.
-- O script usa o Codex CLI, leva de um a dois minutos e grava `public/blog/meu-post.webp` em 1600 × 900. Em um lote, rode no máximo cinco ao mesmo tempo.
+- O script usa o Codex CLI, leva de um a dois minutos e grava dois arquivos em `public/blog/`: a capa, `meu-post.webp`, em 1600 × 900, e a cópia mais leve que os celulares usam, `meu-post-800.webp`. Em um lote, rode no máximo cinco ao mesmo tempo.
 - Abra a imagem e confira antes de seguir: fundo preto, só linhas, um único destaque e nenhuma letra. Recuse faixas de cor chapadas lado a lado e verde-limão, que não são da marca. Se falhar, ajuste a cena e gere de novo.
 - Sem o Codex CLI na máquina, pare e peça a imagem a quem solicitou o post. Não publique com capa de outro estilo.
+- Se a capa chegou pronta ou mudou depois, rode o script só com o endereço, `node scripts/blog-cover.mjs meu-post`, para fazer a cópia de celular a partir dela.
 
 ## 4. Conferência
 
 O build recusa posts com campo faltando, data fora do formato ou imagem fora de `/blog/`. Antes do commit, confira à mão:
 
 - os seis campos do cabeçalho estão preenchidos e `image` aponta para o arquivo que existe em `public/blog/`;
-- o slug do arquivo e o da imagem são iguais;
+- o slug do arquivo e o da imagem são iguais, e a cópia `-800.webp` está ao lado da capa;
 - nenhum bloco usa formato fora da lista da etapa 2.
 
 Não rode `npm run build`, a suíte de testes nem um servidor local na máquina do Carlos: são pesados e o deploy já valida tudo. Um comando curto e pontual é aceitável.
@@ -70,7 +71,7 @@ Não rode `npm run build`, a suíte de testes nem um servidor local na máquina 
 ## 5. Publicação
 
 1. Crie uma branch a partir de `origin/main` atualizada (por exemplo `claude/blog-<slug>`).
-2. Faça o commit só com o `.md` e o `.webp` do post.
+2. Faça o commit só com o `.md` e as duas imagens do post, `<slug>.webp` e `<slug>-800.webp`.
 3. Abra o PR com o título do post, a categoria e a capa descrita.
 4. **Pare aqui.** O merge na `main` publica no site real, então só faça o merge com um pedido explícito do Carlos naquela conversa. Um "ok" de outra tarefa não vale.
 5. Depois do merge, acompanhe o workflow `deploy-hostinger` até o fim e confira no ar, com chamadas leves, que `https://noirdigital.com.br/blog/<slug>/` e a capa respondem 200.

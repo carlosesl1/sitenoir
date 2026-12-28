@@ -5,7 +5,6 @@ import { ContactFooter } from "@/components/contact/ContactFooter";
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { Hero } from "@/components/hero/Hero";
 import { MissionScroll } from "@/components/mission/MissionScroll";
-import { EntryPreloader } from "@/components/preloader/EntryPreloader";
 import { PrinciplesStory } from "@/components/principles/PrinciplesStory";
 import { TrustStrip } from "@/components/trust/TrustStrip";
 import { SelectedWork } from "@/components/work/SelectedWork";
@@ -21,9 +20,8 @@ export default function Page() {
   return (
     <ScrollProvider>
       <PrincipleSceneProvider>
-        <EntryPreloader />
         <ShortcutController />
-        <SiteHeader />
+        <SiteHeader contactOnFirstScreen />
         <main id="main-content">
           <Hero />
           <TrustStrip />

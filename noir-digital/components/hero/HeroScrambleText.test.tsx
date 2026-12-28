@@ -17,6 +17,7 @@ describe("HeroScrambleText", () => {
   it("reveals server-rendered text when the browser requests reduced motion", async () => {
     const props = {
       active: false,
+      covered: true,
       letterDelayMs: 50,
       startDelayMs: 0,
       text: "The digital foundation",
@@ -37,6 +38,30 @@ describe("HeroScrambleText", () => {
     }
   });
 
+  it("reads as plain text from the static page on, and never decodes, when nothing covers it", () => {
+    vi.useFakeTimers();
+    const props = {
+      covered: false,
+      letterDelayMs: 50,
+      reducedMotion: false,
+      startDelayMs: 0,
+      text: "Teste",
+    };
+
+    expect(renderToString(<HeroScrambleText {...props} active={false} />)).toContain(
+      'data-scramble-state="settled"',
+    );
+
+    const view = render(<HeroScrambleText {...props} active={false} />);
+    view.rerender(<HeroScrambleText {...props} active />);
+    act(() => vi.advanceTimersByTime(200));
+
+    const root = view.container.querySelector<HTMLElement>("[data-hero-scramble]");
+    expect(root).toHaveAttribute("data-scramble-state", "settled");
+    expect(root).toHaveTextContent("Teste");
+    expect(root?.childElementCount).toBe(0);
+  });
+
   it("keeps waiting copy visually concealed until the decoder starts", () => {
     const css = readFileSync(
       join(process.cwd(), "components/hero/HeroScrambleText.module.css"),
@@ -52,6 +77,7 @@ describe("HeroScrambleText", () => {
     const view = render(
       <HeroScrambleText
         active={false}
+        covered
         letterDelayMs={80}
         reducedMotion={false}
         startDelayMs={300}
@@ -70,6 +96,7 @@ describe("HeroScrambleText", () => {
     view.rerender(
       <HeroScrambleText
         active
+        covered
         letterDelayMs={80}
         reducedMotion={false}
         startDelayMs={300}
@@ -95,6 +122,7 @@ describe("HeroScrambleText", () => {
     const view = render(
       <HeroScrambleText
         active={false}
+        covered
         letterDelayMs={80}
         reducedMotion
         startDelayMs={300}

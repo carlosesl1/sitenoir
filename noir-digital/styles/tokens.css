@@ -51,6 +51,9 @@
   --wdth-wide: "wdth" 120;
   --wdth-button: "wdth" 108;
   --role-display-l: 700 var(--type-display-l) / 0.98 var(--font-sans);
+  /* display-l for the home page's title, held back where a low screen has no height for its three lines. */
+  --role-display-hero:
+    700 min(var(--type-display-l), max(1.5rem, calc(15.2vh - 27.5px))) / 0.98 var(--font-sans);
   --role-display-m: 700 var(--type-display-m) / 1 var(--font-sans);
   --role-title: 600 var(--type-title) / 1.1 var(--font-sans);
   --role-subtitle: 600 var(--type-subtitle) / 1.25 var(--font-sans);

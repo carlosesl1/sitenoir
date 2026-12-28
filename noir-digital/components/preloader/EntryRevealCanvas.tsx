@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { easeEntryReveal } from "@/components/preloader/entry-reveal-mask";
 
 const DOT_CELL_SIZE = 16;
+const CENTER = [0.5, 0.5] as const;
 const ENTRY_REVEAL_WARMUP_TIMEOUT_MS = 1_000;
 
 const VERTEX_SHADER = `
@@ -24,11 +25,12 @@ const FRAGMENT_SHADER = `
   uniform float uFeather;
   uniform float uAspect;
   uniform float uHoleRadius;
+  uniform vec2 uOrigin;
   uniform float uProgress;
   uniform vec3 uOverlayColor;
 
   float radialMaskAlpha(vec2 uv) {
-    vec2 point = uv * 2.0 - 1.0;
+    vec2 point = (uv - uOrigin) * 2.0;
     if (uAspect > 1.0) {
       point.x *= uAspect;
     } else {
@@ -67,6 +69,9 @@ const FRAGMENT_SHADER = `
   }
 `;
 
+/** Where the hole opens, as fractions of the width and the height, from the top left corner. */
+export type RevealOrigin = readonly [x: number, y: number];
+
 type EntryRevealCanvasProps = {
   active: boolean;
   className: string | undefined;
@@ -74,10 +79,19 @@ type EntryRevealCanvasProps = {
   direction?: TransitionDirection;
   durationMs: number;
   onReady?: () => void;
+  /** The middle of the screen when left out. */
+  origin?: RevealOrigin;
   skipInitialization?: boolean;
 };
 
 export type TransitionDirection = "cover" | "reveal";
+
+/** How far the hole has to grow to clear the corner farthest from where it opens. */
+export function resolveMaximumRadius(aspect: number, [x, y]: RevealOrigin): number {
+  const reachX = Math.max(x, 1 - x) * 2;
+  const reachY = Math.max(y, 1 - y) * 2;
+  return aspect > 1 ? Math.hypot(reachX * aspect, reachY) : Math.hypot(reachX, reachY / aspect);
+}
 
 export function resolveTransitionMaskProgress(
   direction: TransitionDirection,
@@ -144,6 +158,7 @@ export function EntryRevealCanvas({
   direction = "reveal",
   durationMs,
   onReady,
+  origin,
   skipInitialization = false,
 }: EntryRevealCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -151,6 +166,7 @@ export function EntryRevealCanvas({
   const runtimeRef = useRef<{
     animationFrame: number;
     drawFrame: (maskProgress: number) => void;
+    setOrigin: (origin: RevealOrigin) => void;
     updateOverlayColor: () => void;
   } | null>(null);
 
@@ -203,6 +219,7 @@ export function EntryRevealCanvas({
       const featherLocation = gl.getUniformLocation(program, "uFeather");
       const aspectLocation = gl.getUniformLocation(program, "uAspect");
       const holeRadiusLocation = gl.getUniformLocation(program, "uHoleRadius");
+      const originLocation = gl.getUniformLocation(program, "uOrigin");
       const progressLocation = gl.getUniformLocation(program, "uProgress");
       const overlayColorLocation = gl.getUniformLocation(program, "uOverlayColor");
 
@@ -213,6 +230,7 @@ export function EntryRevealCanvas({
         !featherLocation ||
         !aspectLocation ||
         !holeRadiusLocation ||
+        !originLocation ||
         !progressLocation ||
         !overlayColorLocation
       ) {
@@ -243,6 +261,13 @@ export function EntryRevealCanvas({
       let pixelRatio = 1;
       let maximumRadius = Math.SQRT2;
       let currentMaskProgress = 1;
+      let currentOrigin: RevealOrigin = CENTER;
+
+      const setOrigin = (nextOrigin: RevealOrigin) => {
+        currentOrigin = nextOrigin;
+        maximumRadius = resolveMaximumRadius(width / height, currentOrigin);
+        gl.uniform2f(originLocation, currentOrigin[0], 1 - currentOrigin[1]);
+      };
 
       const resizeCanvas = () => {
         width = Math.max(1, window.innerWidth);
@@ -254,8 +279,7 @@ export function EntryRevealCanvas({
         canvas.style.height = `${height}px`;
 
         const aspect = width / height;
-        const widestAxis = Math.max(aspect, 1 / aspect);
-        maximumRadius = Math.sqrt(widestAxis * widestAxis + 1);
+        setOrigin(currentOrigin);
 
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
@@ -278,7 +302,7 @@ export function EntryRevealCanvas({
       };
 
       resizeCanvas();
-      runtimeRef.current = { animationFrame: 0, drawFrame, updateOverlayColor };
+      runtimeRef.current = { animationFrame: 0, drawFrame, setOrigin, updateOverlayColor };
       window.addEventListener("resize", handleResize);
       if (deferInitialization) drawFrame(1);
       markReady();
@@ -321,6 +345,7 @@ export function EntryRevealCanvas({
     window.cancelAnimationFrame(runtime.animationFrame);
     runtime.animationFrame = 0;
     runtime.updateOverlayColor();
+    runtime.setOrigin(origin ?? CENTER);
     runtime.drawFrame(resolveTransitionMaskProgress(direction, 0));
     if (!active) return;
 
@@ -335,7 +360,7 @@ export function EntryRevealCanvas({
 
     runtime.animationFrame = window.requestAnimationFrame(animate);
     return () => window.cancelAnimationFrame(runtime.animationFrame);
-  }, [active, direction, durationMs, runtimeReady]);
+  }, [active, direction, durationMs, origin, runtimeReady]);
 
   return <canvas ref={canvasRef} className={className} />;
 }

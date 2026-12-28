@@ -1,8 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import type { CSSProperties } from "react";
-
 import { SpectrumContactCta } from "@/components/contact/SpectrumContactCta";
 import { filamentStyle } from "@/components/filament/FilamentPaths";
 import { Device } from "@/components/stage/Device";
@@ -11,15 +8,12 @@ import type { Picture } from "@/components/stage/Picture";
 import { Spark } from "@/components/stage/Spark";
 import styles from "@/components/stage/Stage.module.css";
 import { StageLight } from "@/components/stage/StageLight";
+import { StagePicture } from "@/components/stage/StagePicture";
 import type { SystemProduct } from "@/data/systems";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import { SystemCast } from "./SystemCast";
 import { SystemGlyph } from "./SystemGlyph";
 import { SystemsFooter } from "./SystemsFooter";
-
-function focusStyle(focus?: string): CSSProperties | undefined {
-  return focus ? ({ "--focus": focus } as CSSProperties) : undefined;
-}
 
 export function SystemPage({
   others,
@@ -102,34 +96,18 @@ export function SystemPage({
             <StageLight />
             <div className={styles["rim"]}>
               <div className={styles["frame"]}>
-                <Image
+                <StagePicture
                   className={styles["photo"]}
-                  src={scene.photo.src}
-                  alt=""
-                  width={scene.photo.width}
-                  height={scene.photo.height}
-                  sizes="(max-width: 767px) 100vw, 50vw"
-                  style={focusStyle(scene.focus)}
+                  focus={scene.focus}
+                  picture={scene.photo}
                 />
               </div>
             </div>
             <Spark />
-            {scene.phone ? (
-              <Device
-                kind="phone"
-                sizes="(max-width: 767px) 48vw, 320px"
-                screen={picture(scene.phone)}
-              />
-            ) : null}
+            {scene.phone ? <Device kind="phone" screen={picture(scene.phone)} /> : null}
             {scene.piece ? (
               <div className={styles["piece"]}>
-                <Image
-                  src={scene.piece.src}
-                  alt={t(scene.piece.alt)}
-                  width={scene.piece.width}
-                  height={scene.piece.height}
-                  sizes="(max-width: 767px) 48vw, 340px"
-                />
+                <StagePicture picture={picture(scene.piece)} />
               </div>
             ) : null}
           </div>
@@ -145,14 +123,7 @@ export function SystemPage({
           <div>{action}</div>
         </div>
         <div className={styles["world"]}>
-          <Image
-            src={closing.photo.src}
-            alt=""
-            width={closing.photo.width}
-            height={closing.photo.height}
-            sizes="100vw"
-            style={focusStyle(closing.focus)}
-          />
+          <StagePicture focus={closing.focus} picture={closing.photo} />
         </div>
       </section>
       <SystemsFooter note={system.note} others={others} />

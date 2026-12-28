@@ -26,6 +26,7 @@ describe("critical hero preloads", () => {
         {
           as: "fetch",
           crossOrigin: "anonymous",
+          fetchPriority: "low",
           type: "model/gltf-binary",
         },
       ]),

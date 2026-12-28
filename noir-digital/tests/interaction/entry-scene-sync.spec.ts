@@ -1,71 +1,63 @@
 import { expect, test } from "@playwright/test";
 
-for (const theme of ["dark", "light"] as const) {
-  test(`keeps the ${theme} preloader until the first compiled 3D frame`, async ({ page }) => {
-    await page.addInitScript((selectedTheme) => {
-      localStorage.setItem("sound", "off");
-      localStorage.setItem("theme", selectedTheme);
-    }, theme);
+test("reads at once and opens the scene behind the words", async ({ page }) => {
+  await page.goto("/?effects=full", { waitUntil: "domcontentloaded" });
 
-    await page.goto("/?effects=full", { waitUntil: "domcontentloaded" });
+  const root = page.locator("html");
+  const opening = page.locator("[data-scene-opening]");
+  const canvas = page.locator('[data-site-canvas="true"]');
+  const headline = page.locator("#hero-heading [data-hero-scramble]");
+  await expect(opening).toHaveAttribute("data-scene-opening", "waiting");
+  await expect(headline).toHaveCount(3);
+  for (const line of await headline.all()) {
+    await expect(line).toHaveAttribute("data-scramble-state", "settled");
+    await expect(line).toBeVisible();
+  }
+  await expect(page.locator("#home a[data-spectrum-contact-cta]").first()).toBeVisible();
+  await expect(root).toHaveAttribute("data-entry-ready", "true");
 
-    const preloader = page.locator('[data-entry-preloader="true"]');
-    const symbol = page.locator('[data-testid="noir-symbol-preloader"]');
-    const canvas = page.locator('[data-site-canvas="true"]');
-    await expect(preloader).toBeAttached();
-    await expect(symbol).toBeAttached();
-    await expect(symbol).toHaveCSS("width", "118px");
-    await expect(symbol.locator("[data-symbol-source]")).toHaveCount(2);
-    await expect(symbol.locator("[data-symbol-emissary]")).toHaveCount(6);
-    await expect(symbol.locator("[data-symbol-tip]")).toHaveCount(6);
-    await expect(symbol.locator('[data-symbol-layer="ghost"] path').first()).toHaveCSS(
-      "stroke",
-      theme === "dark" ? "rgb(255, 255, 255)" : "rgb(3, 3, 3)",
-    );
-    await expect(canvas).toBeAttached({ timeout: 15_000 });
-    await expect(page.locator('[data-hero-poster="true"]')).toHaveCount(0);
+  await expect(canvas).toHaveAttribute("data-canvas-ready", "true", { timeout: 30_000 });
+  await expect(opening).not.toBeAttached({ timeout: 5_000 });
+  await expect(root).toHaveAttribute("data-scene-open", "true");
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        compileMode: window.__NOIR_COMPILE_MODE__,
+        sceneStatus: window.__NOIR_SCENE_STATUS__,
+      })),
+    )
+    .toEqual({ compileMode: expect.stringMatching(/^(async|sync)$/), sceneStatus: "ready" });
+  await expect(canvas).toHaveCSS("opacity", "1");
+});
 
-    await expect(canvas).toHaveAttribute("data-canvas-ready", "true", { timeout: 30_000 });
-    await expect(preloader).toBeAttached();
-    await expect(preloader).not.toBeAttached({ timeout: 5_000 });
-
-    await expect
-      .poll(() =>
-        page.evaluate(() => ({
-          compileMode: window.__NOIR_COMPILE_MODE__,
-          entryReady: document.documentElement.dataset["entryReady"],
-          sceneReady: document.documentElement.dataset["sceneReady"],
-          sceneStatus: window.__NOIR_SCENE_STATUS__,
-        })),
-      )
-      .toEqual({
-        compileMode: expect.stringMatching(/^(async|sync)$/),
-        entryReady: "true",
-        sceneReady: "true",
-        sceneStatus: "ready",
-      });
-    await expect(canvas).toHaveCSS("opacity", "1");
-  });
-}
-
-test("holds a solid white mark while the critical scene is delayed", async ({ page }) => {
-  await page.route("**/assets/v1/model/hello-*.glb", async (route) => {
+test("leaves the page free while the scene is on its way", async ({ page }) => {
+  await page.route("**/assets/v1/model/noir-adjusted-*.glb", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 4_500));
     await route.continue();
-  });
-  await page.addInitScript(() => {
-    localStorage.setItem("sound", "off");
-    localStorage.setItem("theme", "dark");
   });
 
   await page.goto("/?effects=full", { waitUntil: "domcontentloaded" });
 
-  const preloader = page.locator('[data-entry-preloader="true"]');
-  const symbol = page.locator('[data-testid="noir-symbol-preloader"]');
-  await expect(symbol).toHaveAttribute("data-symbol-phase", "complete", { timeout: 4_000 });
-  await expect(preloader).toBeAttached();
+  const root = page.locator("html");
+  const opening = page.locator("[data-scene-opening]");
+  await expect(root).toHaveAttribute("data-entry-symbol-complete", "true", { timeout: 4_000 });
+  await expect(opening).toHaveAttribute("data-scene-opening", "waiting");
 
-  const fill = symbol.locator('[data-symbol-layer="fill"]');
-  await expect(fill).toHaveCSS("opacity", "1");
-  await expect(fill.locator("path").first()).toHaveCSS("fill", "rgb(255, 255, 255)");
+  await page.evaluate(() => window.scrollTo({ behavior: "instant", top: 600 }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect(opening).toHaveAttribute("data-scene-opening", "waiting");
+});
+
+test("keeps the symbol in its place when there is no scene to open", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const opening = page.locator("[data-scene-opening]");
+  await expect(opening).toHaveAttribute("data-scene-opening", "still");
+  await expect(opening.locator("svg").last()).toBeVisible();
+  await expect(page.locator("#hero-heading")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-effects", "failed");
 });

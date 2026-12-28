@@ -10,13 +10,11 @@ import {
 describe("site canvas boot", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    delete document.documentElement.dataset["entryTextReady"];
     delete document.documentElement.dataset["entryReady"];
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    delete document.documentElement.dataset["entryTextReady"];
     delete document.documentElement.dataset["entryReady"];
   });
 
@@ -29,10 +27,6 @@ describe("site canvas boot", () => {
     });
 
     vi.advanceTimersByTime(SITE_CANVAS_BOOT_DELAY_MS * 2);
-    expect(activate).not.toHaveBeenCalled();
-
-    document.documentElement.dataset["entryTextReady"] = "true";
-    await vi.advanceTimersByTimeAsync(SITE_CANVAS_BOOT_DELAY_MS * 2);
     expect(activate).not.toHaveBeenCalled();
 
     document.documentElement.dataset["entryReady"] = "true";
@@ -57,10 +51,11 @@ describe("site canvas boot", () => {
     expect(activate).toHaveBeenCalledTimes(1);
   });
 
-  it("mounts the entry scene only after the preloader symbol finishes", async () => {
+  it("mounts the entry scene only after the symbol finishes drawing", async () => {
     const activate = vi.fn();
     const cleanup = waitForEntrySymbol({ activate, root: document.documentElement });
 
+    document.documentElement.dataset["entryReady"] = "true";
     await vi.advanceTimersByTimeAsync(ENTRY_SYMBOL_WAIT_TIMEOUT_MS - 1);
     expect(activate).not.toHaveBeenCalled();
 

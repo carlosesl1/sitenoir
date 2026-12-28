@@ -218,6 +218,11 @@
   aspect-ratio: 16 / 9;
 }
 
+/* Beside a longer text the picture grows taller. It keeps to its column, cropped, instead of growing wider too. */
+.card[data-featured="true"] .cardMedia {
+  width: 100%;
+}
+
 .cardMedia img,
 .cover img {
   display: block;
