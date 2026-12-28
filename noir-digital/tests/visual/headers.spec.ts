@@ -9,7 +9,7 @@ const revalidatedAssets = [
 const expectedCacheControl = "public, max-age=0, must-revalidate";
 const immutableCacheControl = "public, max-age=31536000, immutable";
 const versionedAssets = [
-  "/assets/v1/fonts/TikTokSans.woff2",
+  "/assets/v1/fonts/TikTokSans-latin.woff2",
   "/assets/v1/model/contact.glb",
   "/assets/v1/stickers/atlas.webp",
 ] as const;

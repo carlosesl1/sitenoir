@@ -1,10 +1,24 @@
 @font-face {
   font-family: "TikTok Sans";
+  src: url("/assets/v1/fonts/TikTokSans-latin.woff2") format("woff2");
+  font-stretch: 100% 120%;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* The characters the file above leaves out. A browser only downloads this one when it has to draw one
+   of them, such as a foreign name in a post or typed into the contact form. */
+@font-face {
+  font-family: "TikTok Sans";
   src: url("/assets/v1/fonts/TikTokSans.woff2") format("woff2");
   font-stretch: 100% 120%;
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
+  unicode-range:
+    U+0100-024F, U+1E00-1EFF, U+201A, U+201E, U+2020-2021, U+2030, U+2032-2033, U+2039-203A, U+2044,
+    U+20A0-20AB, U+20AD-20CF, U+2194-2196, U+2198-2199;
 }
 
 @font-face {

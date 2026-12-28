@@ -97,7 +97,7 @@ type RootLayoutProps = {
 };
 
 export default function RootLayout({ children }: RootLayoutProps): ReactNode {
-  preload("/assets/v1/fonts/TikTokSans.woff2", {
+  preload("/assets/v1/fonts/TikTokSans-latin.woff2", {
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
